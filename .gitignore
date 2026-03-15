@@ -1,0 +1,9 @@
+data/
+*.npz
+__pycache__/
+*.pyc
+*.pth
+.venv/
+logs/
+.python-version
+.DS_Store

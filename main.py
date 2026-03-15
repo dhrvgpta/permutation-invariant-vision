@@ -1,5 +1,6 @@
-# Authors:
+# Authors: Dhruv Gupta & Lucas Stewart
 # (based on skeleton code for CSCI-B 657)
+
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -7,40 +8,46 @@ import torchvision
 import torchvision.transforms as transforms
 import numpy as np
 import random
+from torch.utils.data import Subset
 from dataset_class import PatchShuffled_CIFAR10
 from matplotlib import pyplot as plt
 import argparse
+from compute_norm_stats import loadOrComputeNormStats
 
 
 # ===================== FC Models =====================
 
-# Define the FC model architecture for CIFAR10
 class Net_FC(nn.Module):
     def __init__(self):
-        super(Net_FC, self).__init__()
-        # TODO: implement FC architecture
-        self.fc = nn.Linear(3*32*32, 10)
+        super().__init__()
         self.flatten = nn.Flatten()
-    def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        self.featureExtractor = nn.Sequential(
+            nn.Linear(3 * 32 * 32, 2048), nn.BatchNorm1d(2048), nn.GELU(), nn.Dropout(0.2),
+            nn.Linear(2048, 1024),         nn.BatchNorm1d(1024), nn.GELU(), nn.Dropout(0.2),
+            nn.Linear(1024, 512),          nn.BatchNorm1d(512),  nn.GELU(), nn.Dropout(0.1),
+            nn.Linear(512, 256),           nn.BatchNorm1d(256),  nn.GELU(), nn.Dropout(0.1),
+        )
+        self.classifier = nn.Linear(256, 10)
 
-# Define the FC model architecture for D-shuffletruffle
+    def forward(self, x):
+        return self.classifier(self.featureExtractor(self.flatten(x)))
+
+    def extractEmbedding(self, x):
+        return self.featureExtractor(self.flatten(x))
+
+
 class Net_D_shuffletruffle_FC(nn.Module):
     def __init__(self):
         super(Net_D_shuffletruffle_FC, self).__init__()
-        # TODO: implement FC architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
         x = self.flatten(x)
         return self.fc(x)
 
-# Define the FC model architecture for N-shuffletruffle
 class Net_N_shuffletruffle_FC(nn.Module):
     def __init__(self):
         super(Net_N_shuffletruffle_FC, self).__init__()
-        # TODO: implement FC architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
@@ -49,33 +56,27 @@ class Net_N_shuffletruffle_FC(nn.Module):
 
 # ===================== CNN Models =====================
 
-# Define the CNN model architecture for CIFAR10
 class Net_CNN(nn.Module):
     def __init__(self):
         super(Net_CNN, self).__init__()
-        # TODO: implement CNN architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
         x = self.flatten(x)
         return self.fc(x)
 
-# Define the CNN model architecture for D-shuffletruffle
 class Net_D_shuffletruffle_CNN(nn.Module):
     def __init__(self):
         super(Net_D_shuffletruffle_CNN, self).__init__()
-        # TODO: implement CNN architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
         x = self.flatten(x)
         return self.fc(x)
 
-# Define the CNN model architecture for N-shuffletruffle
 class Net_N_shuffletruffle_CNN(nn.Module):
     def __init__(self):
         super(Net_N_shuffletruffle_CNN, self).__init__()
-        # TODO: implement CNN architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
@@ -84,191 +85,237 @@ class Net_N_shuffletruffle_CNN(nn.Module):
 
 # ===================== Attention Models =====================
 
-# Define the Attention model architecture for CIFAR10
 class Net_Attention(nn.Module):
     def __init__(self):
         super(Net_Attention, self).__init__()
-        # TODO: implement Attention architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
         x = self.flatten(x)
         return self.fc(x)
 
-# Define the Attention model architecture for D-shuffletruffle
 class Net_D_shuffletruffle_Attention(nn.Module):
     def __init__(self):
         super(Net_D_shuffletruffle_Attention, self).__init__()
-        # TODO: implement Attention architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
         x = self.flatten(x)
         return self.fc(x)
 
-# Define the Attention model architecture for N-shuffletruffle
 class Net_N_shuffletruffle_Attention(nn.Module):
     def __init__(self):
         super(Net_N_shuffletruffle_Attention, self).__init__()
-        # TODO: implement Attention architecture
         self.fc = nn.Linear(3*32*32, 10)
         self.flatten = nn.Flatten()
     def forward(self, x):
         x = self.flatten(x)
         return self.fc(x)
 
-def eval_model(model, data_loader, criterion, device):
-    # Evaluate the model on data from valloader
+
+def evalModel(model, dataLoader, criterion, device):
     correct = 0
-    total = 0
-    val_loss = 0
+    totalLoss = 0
     model.eval()
     with torch.no_grad():
-        for data in data_loader:
-            images, labels = data
-            images, labels = images.to(device), labels.to(device)
+        for images, labels in dataLoader:
+            images, labels = images.to(device, non_blocking=True), labels.to(device, non_blocking=True)
             outputs = model(images)
             loss = criterion(outputs, labels)
-            val_loss += loss.item()
-            _, predicted = torch.max(outputs.data, 1)
-            correct += (predicted == labels).sum().item()
-    
-    return val_loss / len(data_loader), 100 * correct / len(data_loader.dataset)
+            totalLoss += loss.item()
+            correct += (outputs.argmax(dim=1) == labels).sum().item()
+    return totalLoss / len(dataLoader), 100 * correct / len(dataLoader.dataset)
 
 
+def plotAndSaveTrainingCurves(trainLosses, valLosses, trainAccuracies, valAccuracies, modelClass):
+    epochs = range(1, len(trainLosses) + 1)
 
-def main(epochs = 100,
-         model_class = 'Plain-Old-CIFAR10-FC',
-         batch_size = 128,
-         learning_rate = 1e-2,
-         l2_regularization = 0.0):
-    
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    fig, axis = plt.subplots()
+    axis.plot(epochs, trainLosses, label='Train Loss')
+    axis.plot(epochs, valLosses, label='Val Loss')
+    axis.set_xlabel('Epoch')
+    axis.set_ylabel('Loss')
+    axis.set_title(f'{modelClass} — Loss')
+    axis.legend()
+    plt.tight_layout()
+    plt.savefig(f'{modelClass}_loss.png')
+    plt.close()
+
+    fig, axis = plt.subplots()
+    axis.plot(epochs, trainAccuracies, label='Train Accuracy')
+    axis.plot(epochs, valAccuracies, label='Val Accuracy')
+    axis.set_xlabel('Epoch')
+    axis.set_ylabel('Accuracy (%)')
+    axis.set_title(f'{modelClass} — Accuracy')
+    axis.legend()
+    plt.tight_layout()
+    plt.savefig(f'{modelClass}_accuracy.png')
+    plt.close()
+
+
+def buildTrainTransform(mean, std):
+    return transforms.Compose([
+        transforms.RandomCrop(32, padding=4),
+        transforms.RandomHorizontalFlip(),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=mean.tolist(), std=std.tolist()),
+    ])
+
+
+def buildNormalizedTransform(mean, std):
+    return transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize(mean=mean.tolist(), std=std.tolist()),
+    ])
+
+
+def buildModel(modelClass):
+    modelMap = {
+        'Plain-Old-CIFAR10-FC':         Net_FC,
+        'D-shuffletruffle-FC':          Net_D_shuffletruffle_FC,
+        'N-shuffletruffle-FC':          Net_N_shuffletruffle_FC,
+        'Plain-Old-CIFAR10-CNN':        Net_CNN,
+        'D-shuffletruffle-CNN':         Net_D_shuffletruffle_CNN,
+        'N-shuffletruffle-CNN':         Net_N_shuffletruffle_CNN,
+        'Plain-Old-CIFAR10-Attention':  Net_Attention,
+        'D-shuffletruffle-Attention':   Net_D_shuffletruffle_Attention,
+        'N-shuffletruffle-Attention':   Net_N_shuffletruffle_Attention,
+    }
+    return modelMap[modelClass]()
+
+
+def main(epochs=100,
+         model_class='Plain-Old-CIFAR10-FC',
+         batch_size=128,
+         learning_rate=1e-2,
+         l2_regularization=0.0):
+
+    device = torch.device(
+    'cuda' if torch.cuda.is_available()
+    else 'mps' if torch.backends.mps.is_available()
+    else 'cpu'
+    )    
     random.seed(0)
     np.random.seed(0)
     torch.manual_seed(0)
-    
-    # Load and preprocess the dataset, feel free to add other transformations that don't shuffle the patches. 
-    # (Note - augmentations are typically not performed on validation set)
-    transform = transforms.Compose([
-        transforms.ToTensor()])
 
-    
-    # Initialize training, validation and test dataset
-    trainset = torchvision.datasets.CIFAR10(root='./data', train=True, download=True, transform=transform)
-    trainset, valset = torch.utils.data.random_split(trainset, [40000, 10000], generator=torch.Generator().manual_seed(0))
+    rawDataset = torchvision.datasets.CIFAR10(
+        root='./data', train=True, download=True, transform=transforms.ToTensor()
+    )
+    permutedIndices = torch.randperm(50000, generator=torch.Generator().manual_seed(0)).tolist()
+    trainIndices, valIndices = permutedIndices[:40000], permutedIndices[40000:]
 
-    testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
+    mean, std = loadOrComputeNormStats(Subset(rawDataset, trainIndices))
 
-    # Initialize Dataloaders
-    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True)
-    valloader = torch.utils.data.DataLoader(valset, batch_size= batch_size, shuffle=True)
-    testloader = torch.utils.data.DataLoader(testset, batch_size=batch_size, shuffle=False)
+    trainTransform = buildTrainTransform(mean, std)
+    normalizedTransform = buildNormalizedTransform(mean, std)
 
-    # Initialize the model, the loss function and optimizer
-    if model_class == 'Plain-Old-CIFAR10-FC':
-        net = Net_FC().to(device)
-    elif model_class == 'D-shuffletruffle-FC':
-        net = Net_D_shuffletruffle_FC().to(device)
-    elif model_class == 'N-shuffletruffle-FC':
-        net = Net_N_shuffletruffle_FC().to(device)
-    elif model_class == 'Plain-Old-CIFAR10-CNN':
-        net = Net_CNN().to(device)
-    elif model_class == 'D-shuffletruffle-CNN':
-        net = Net_D_shuffletruffle_CNN().to(device)
-    elif model_class == 'N-shuffletruffle-CNN':
-        net = Net_N_shuffletruffle_CNN().to(device)
-    elif model_class == 'Plain-Old-CIFAR10-Attention':
-        net = Net_Attention().to(device)
-    elif model_class == 'D-shuffletruffle-Attention':
-        net = Net_D_shuffletruffle_Attention().to(device)
-    elif model_class == 'N-shuffletruffle-Attention':
-        net = Net_N_shuffletruffle_Attention().to(device)
-    
-    print(net) # print model architecture
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.Adam(net.parameters(), lr = learning_rate, weight_decay= l2_regularization)
+    trainDataset = torchvision.datasets.CIFAR10(root='./data', train=True, download=False, transform=trainTransform)
+    valDataset   = torchvision.datasets.CIFAR10(root='./data', train=True, download=False, transform=normalizedTransform)
+    testset      = torchvision.datasets.CIFAR10(root='./data', train=False, download=True,  transform=normalizedTransform)
 
+    trainset = Subset(trainDataset, trainIndices)
+    valset   = Subset(valDataset, valIndices)
 
-    # Train the model
+    pinMemory = device.type == 'cuda'
+
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True,  num_workers=10, pin_memory=pinMemory, persistent_workers=True, prefetch_factor=4)
+    valloader   = torch.utils.data.DataLoader(valset,   batch_size=batch_size, shuffle=False, num_workers=4,  pin_memory=pinMemory)
+    testloader  = torch.utils.data.DataLoader(testset,  batch_size=batch_size, shuffle=False, num_workers=4,  pin_memory=pinMemory)
+
+    net = buildModel(model_class).to(device)
+    if device.type == 'cuda':
+        net = torch.compile(net)
+    print(net)
+
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+    optimizer = optim.AdamW(net.parameters(), lr=learning_rate, weight_decay=l2_regularization)
+    scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=7)
+
+    trainLosses, valLosses = [], []
+    trainAccuracies, valAccuracies = [], []
+
+    bestValLoss = float('inf')
+    epochsWithoutImprovement = 0
+    patience = 15
+
     try:
         for epoch in range(epochs):
-            running_loss = 0.0
+            runningLoss = 0.0
             correct = 0
             net.train()
-            for data in trainloader:
-                inputs, labels = data
-                inputs, labels = inputs.to(device), labels.to(device)
+            for inputs, labels in trainloader:
+                inputs, labels = inputs.to(device, non_blocking=True), labels.to(device, non_blocking=True)
 
-                optimizer.zero_grad()
-
+                optimizer.zero_grad(set_to_none=True)
                 outputs = net(inputs)
                 loss = criterion(outputs, labels)
                 loss.backward()
                 optimizer.step()
 
-                running_loss += loss.item()
-                _, predicted = torch.max(outputs.data, 1)
-                correct += (predicted == labels).sum().item()
+                runningLoss += loss.item()
+                correct += (outputs.argmax(dim=1) == labels).sum().item()
 
-            if epoch % 10 == 0:
-                val_loss, val_acc = eval_model(net, valloader, criterion, device)
-                print('epoch - %d loss: %.3f accuracy: %.3f val_loss: %.3f val_acc: %.3f' % (epoch, running_loss / len(trainloader), 100 * correct / len(trainloader.dataset), val_loss, val_acc))
+            trainLoss = runningLoss / len(trainloader)
+            trainAccuracy = 100 * correct / len(trainloader.dataset)
+            validationLoss, validationAccuracy = evalModel(net, valloader, criterion, device)
+
+            trainLosses.append(trainLoss)
+            valLosses.append(validationLoss)
+            trainAccuracies.append(trainAccuracy)
+            valAccuracies.append(validationAccuracy)
+
+            scheduler.step(validationLoss)
+
+            print('epoch - %d loss: %.3f accuracy: %.3f val_loss: %.3f val_acc: %.3f' % (
+                epoch + 1, trainLoss, trainAccuracy, validationLoss, validationAccuracy))
+
+            if validationLoss < bestValLoss:
+                bestValLoss = validationLoss
+                epochsWithoutImprovement = 0
+                torch.save(net.state_dict(), f'{model_class}.pth')
             else:
-                print('epoch - %d loss: %.3f accuracy: %.3f' % (epoch, running_loss / len(trainloader), 100 * correct / len(trainloader.dataset)))
-
+                epochsWithoutImprovement += 1
+                if epochsWithoutImprovement >= patience:
+                    print(f'Early stopping at epoch {epoch + 1}')
+                    break
 
         print('Finished training')
     except KeyboardInterrupt:
         pass
 
-    transform = transforms.Compose([
-        transforms.ToTensor()
-    ])
+    plotAndSaveTrainingCurves(trainLosses, valLosses, trainAccuracies, valAccuracies, model_class)
+
+    net.load_state_dict(torch.load(f'{model_class}.pth'))
     net.eval()
-    # Evaluate the model on the test set
-    test_loss, test_acc = eval_model(net, testloader, criterion, device)
-    print('Test loss: %.3f accuracy: %.3f' % (test_loss, test_acc))
 
-    # Evaluate the model on the patch shuffled test data
+    testLoss, testAccuracy = evalModel(net, testloader, criterion, device)
+    print('Test loss: %.3f accuracy: %.3f' % (testLoss, testAccuracy))
 
-    patch_size = 16
-    patch_shuffle_testset = PatchShuffled_CIFAR10(data_file_path = f'test_patch_{patch_size}.npz', transforms = transform)
-    patch_shuffle_testloader = torch.utils.data.DataLoader(patch_shuffle_testset, batch_size=batch_size, shuffle=False)
-    patch_shuffle_test_loss, patch_shuffle_test_acc = eval_model(net, patch_shuffle_testloader, criterion, device)
-    print(f'Patch shuffle test loss for patch-size {patch_size}: {patch_shuffle_test_loss} accuracy: {patch_shuffle_test_acc}')
+    for patchSize in [16, 8]:
+        patchShuffleTestset = PatchShuffled_CIFAR10(
+            data_file_path=f'test_patch_{patchSize}.npz', transforms=normalizedTransform
+        )
+        patchShuffleTestloader = torch.utils.data.DataLoader(
+            patchShuffleTestset, batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=pinMemory
+        )
+        patchShuffleTestLoss, patchShuffleTestAccuracy = evalModel(net, patchShuffleTestloader, criterion, device)
+        print(f'Patch shuffle test loss for patch-size {patchSize}: {patchShuffleTestLoss:.3f} accuracy: {patchShuffleTestAccuracy:.3f}')
 
-    patch_size = 8
-    patch_shuffle_testset = PatchShuffled_CIFAR10(data_file_path = f'test_patch_{patch_size}.npz', transforms = transform)
-    patch_shuffle_testloader = torch.utils.data.DataLoader(patch_shuffle_testset, batch_size=batch_size, shuffle=False)
-    patch_shuffle_test_loss, patch_shuffle_test_acc = eval_model(net, patch_shuffle_testloader, criterion, device)
-    print(f'Patch shuffle test loss for patch-size {patch_size}: {patch_shuffle_test_loss} accuracy: {patch_shuffle_test_acc}')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--epochs', 
-                        type=int, 
-                        default= 100,
-                        help= "number of epochs the model needs to be trained for")
-    parser.add_argument('--model_class', 
-                        type=str, 
-                        default= 'Plain-Old-CIFAR10-FC',
-                        choices=['Plain-Old-CIFAR10-FC','D-shuffletruffle-FC','N-shuffletruffle-FC',
-                                 'Plain-Old-CIFAR10-CNN','D-shuffletruffle-CNN','N-shuffletruffle-CNN',
-                                 'Plain-Old-CIFAR10-Attention','D-shuffletruffle-Attention','N-shuffletruffle-Attention'],
-                        help="specifies the model class that needs to be used for training, validation and testing.") 
-    parser.add_argument('--batch_size', 
-                        type=int, 
-                        default= 128,
-                        help = "batch size for training")
-    parser.add_argument('--learning_rate', 
-                        type=float, 
-                        default = 0.01,
-                        help = "learning rate for training")
-    parser.add_argument('--l2_regularization', 
-                        type=float, 
-                        default= 0.0,
-                        help = "l2 regularization for training")
-    
+    parser.add_argument('--epochs', type=int, default=100,
+                        help="number of epochs the model needs to be trained for")
+    parser.add_argument('--model_class', type=str, default='Plain-Old-CIFAR10-FC',
+                        choices=['Plain-Old-CIFAR10-FC', 'D-shuffletruffle-FC', 'N-shuffletruffle-FC',
+                                 'Plain-Old-CIFAR10-CNN', 'D-shuffletruffle-CNN', 'N-shuffletruffle-CNN',
+                                 'Plain-Old-CIFAR10-Attention', 'D-shuffletruffle-Attention', 'N-shuffletruffle-Attention'],
+                        help="specifies the model class that needs to be used for training, validation and testing.")
+    parser.add_argument('--batch_size', type=int, default=128, help="batch size for training")
+    parser.add_argument('--learning_rate', type=float, default=0.01, help="learning rate for training")
+    parser.add_argument('--l2_regularization', type=float, default=0.0, help="l2 regularization for training")
+
     args = parser.parse_args()
     main(**vars(args))
