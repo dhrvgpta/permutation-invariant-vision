@@ -1,5 +1,4 @@
 data/
-*.npz
 __pycache__/
 *.pyc
 *.pth
