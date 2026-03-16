@@ -59,11 +59,35 @@ class Net_N_shuffletruffle_FC(nn.Module):
 class Net_CNN(nn.Module):
     def __init__(self):
         super(Net_CNN, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+        self.featureExtractor = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 16x16
+
+            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 8x8
+
+            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU() # 8x8
+        )
+
+        self.classifier = nn.Sequential(
+            nn.Flatten(), # 2D -> 1D
+            nn.Linear(128*8*8, 256), 
+            nn.BatchNorm1d(256), 
+            nn.ReLU(), 
+            nn.Dropout(0.5), # Aggressive dropout (0.5 from NLP std practice)
+            nn.Linear(256, 10) # 10 classes for CIFAR-10
+        )
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        x = self.featureExtractor(x)
+        x = self.classifier(x)
+        return x
 
 class Net_D_shuffletruffle_CNN(nn.Module):
     def __init__(self):
