@@ -1,0 +1,72 @@
+For patch-training (D shuffletruffle), the following architectures were
+experimented on using 5 epochs to gauge model effectiveness.
+
+EXPERIMENT 1:
+- Same architecture as standard, but with the final layer edited to produce
+    4 quadrant outputs (2x2)
+
+    nn.Conv2d(64, 128, kernel_size=4, stride=4, padding=0),
+    nn.BatchNorm2d(128),
+    nn.ReLU() # 2x2
+
+- Results
+    Test loss: 1.315 accuracy: 65.430
+    Patch shuffle test loss for patch-size 16: 1.805 accuracy: 39.230
+    Patch shuffle test loss for patch-size 8: 1.977 accuracy: 31.480
+
+EXPERIMENT 2:
+- Unlike before, the initial layer is edited to produce 4 quadrant outputs and
+    then standard CNN architecture from there. I predict this will not perform
+    better as it will overly reduce the feature space early on. However, it may
+    close the gap between the various cases.
+
+    self.featureExtractor = nn.Sequential(
+    nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
+    nn.BatchNorm2d(32),
+    nn.ReLU(),
+    nn.MaxPool2d(kernel_size=16, stride=16), # 2x2
+
+    nn.Conv2d(32, 64, kernel_size=1, stride=1, padding=0),
+    nn.BatchNorm2d(64),
+    nn.ReLU(),
+    # nn.MaxPool2d(kernel_size=2, stride=2), # 8x8
+
+    nn.Conv2d(64, 128, kernel_size=1, stride=1, padding=0),
+    nn.BatchNorm2d(128),
+    nn.ReLU() # 2x2
+
+- Results
+    Test loss: 1.694 accuracy: 45.440
+    Patch shuffle test loss for patch-size 16: 1.973 accuracy: 32.700
+    Patch shuffle test loss for patch-size 8: 2.242 accuracy: 25.100
+
+- Surprisingly, despite the reduction to a 2x2 feature space early on, the model
+    still performs markedly better on standard vs 16x16 patches. The difference
+    is admittedly smaller than before, but still much greater than I had
+    predicted.
+
+EXPERIMENT 3:
+- Instead of shrinking the size of the feature space, what if I grow it?
+    Increased sizes use mirroring for the boundary data which may help with
+    location agnosticism in training.
+
+    Essentially I just added this line to the beginning and adjusted the
+    following feature space sizes accordingly.
+
+    nn.ReflectionPad2d(16), # 64x64
+
+- Results
+    Test loss: 1.225 accuracy: 69.840
+    Patch shuffle test loss for patch-size 16: 1.774 accuracy: 41.240
+    Patch shuffle test loss for patch-size 8: 2.010 accuracy: 31.630
+
+- This did not have the intended effect. Patch accuracy remained stagnant while
+    standard accuracy improved by leaps and bounds. It improved so much, in
+    fact, that I am considering adding such a layer to the standard architecture
+    as well. 
+    # Tried this with 10-epoch performance and it was comparable to the main
+    # architecture
+    
+EXPERIMENT 4:
+- 
+
