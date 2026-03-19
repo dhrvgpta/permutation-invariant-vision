@@ -68,5 +68,30 @@ EXPERIMENT 3:
     # architecture
     
 EXPERIMENT 4:
-- 
+- At Ghupta's suggestion, I considered an approach that averaged the points
+    across the corresponding sections of the feature space. I chose to implement
+    this as a custom kernel in the first layer that averaged each quadrants
+    points together. This should have eliminated the information from their
+    shuffling, effectively downsizing the feature space in half in each 
+    dimension.
 
+    # A custom 17x17 kernel that returns the average of all four corners
+    avg_kernel = torch.zeros((32, 3, 17, 17))
+    for i, j in [(0, 0), (0, 16), (16, 0), (16, 16)]:
+        avg_kernel[:, :, i, j] = 0.25
+
+    # This code on how to apply a custom kernel to a given layer is taken
+    # directly from ChatGPT -->
+    conv1 = self.featureExtractor[0]
+    with torch.no_grad():
+        conv1.weight.copy_(avg_kernel)
+    # <--
+
+- Results
+    Test loss: 1.440 accuracy: 57.490
+    Patch shuffle test loss for patch-size 16: 2.033 accuracy: 30.410
+    Patch shuffle test loss for patch-size 8: 2.182 accuracy: 24.170
+
+- The CNN is STILL performing better on the original unshuffled images. I cannot
+    fathom why since any such information should be effectively lost in the
+    process of the averaging.
