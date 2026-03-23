@@ -95,3 +95,25 @@ EXPERIMENT 4:
 - The CNN is STILL performing better on the original unshuffled images. I cannot
     fathom why since any such information should be effectively lost in the
     process of the averaging.
+
+EXPERIMENT 5:
+- After consulting Gemini regarding my averaging approach, it suggested I treat
+    the individual images as batches of images (each quadrant representing one
+    image). It informed me of the nn.AdaptiveAvgPool2d() layer which reduces an
+    input to the target dimensions - ideal for an averaging of the "four images"
+    that the model is being trained on. It then provided an implementation which
+    I modified where possible; some lines are so straightforward it is hard to
+    see how to modify them elsewise and are marked accordingly per the
+    assignment instructions.
+
+    [This was a successful attempt so the code is as committed]
+
+- Results
+    Test loss: 1.346 accuracy: 62.500
+    Patch shuffle test loss for patch-size 16: 1.346 accuracy: 62.500
+    Patch shuffle test loss for patch-size 8: 1.665 accuracy: 47.550
+
+- Results (modified for N-shuffletruffle)
+    Test loss: 1.445 accuracy: 57.030
+    Patch shuffle test loss for patch-size 16: 1.445 accuracy: 57.030
+    Patch shuffle test loss for patch-size 8: 1.445 accuracy: 57.030

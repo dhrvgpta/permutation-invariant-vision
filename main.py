@@ -92,20 +92,116 @@ class Net_CNN(nn.Module):
 class Net_D_shuffletruffle_CNN(nn.Module):
     def __init__(self):
         super(Net_D_shuffletruffle_CNN, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+
+        self.featureExtractor = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(), # 16x16
+
+            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 8x8
+
+            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(), # 8x8
+
+            nn.AdaptiveAvgPool2d((1,1))
+        )
+
+        self.classifier = nn.Sequential(
+            # Flatten done by Adaptive Pool, use 128 channels above
+            nn.Linear(128, 256), 
+            nn.BatchNorm1d(256), 
+            nn.ReLU(), 
+            nn.Dropout(0.8), # Because of decreased resolution, more aggressive dropout
+            nn.Linear(256, 10) # 10 classes for CIFAR-10
+        )
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        patch_size = 16
+        limits = [i for i in range(0, 32, patch_size)]
+        quadrants = []
+        for third in limits:
+            for fourth in limits:
+                quadrants.append(x[:, 
+                                   :, 
+                                   third:third+patch_size, 
+                                   fourth:fourth+patch_size])
+
+        quadrants = torch.stack(quadrants, dim=1)
+
+        # This code is taken directly from Gemini, though it uses modified values
+        # as defined above. I sought to make the code more flexible for when I used
+        # it in the N-shuffle case. --->
+        # Batch Size, # of Patches, Channels, Height, Width
+        B, N, C, H, W = quadrants.shape
+        quadrants = quadrants.view(B * N, C, H, W)
+
+        features = self.featureExtractor(quadrants) # [B*N, 64, 1, 1]
+        features = features.view(B, N, -1)  # [B, N, 64]
+        # <---
+
+        x = self.classifier(torch.mean(features, dim=1))
+        return x
 
 class Net_N_shuffletruffle_CNN(nn.Module):
     def __init__(self):
         super(Net_N_shuffletruffle_CNN, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+        
+        self.featureExtractor = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(), # 16x16
+
+            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 8x8
+
+            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(), # 8x8
+
+            nn.AdaptiveAvgPool2d((1,1))
+        )
+
+        self.classifier = nn.Sequential(
+            # Flatten done by Adaptive Pool, use 128 channels above
+            nn.Linear(128, 256), 
+            nn.BatchNorm1d(256), 
+            nn.ReLU(), 
+            nn.Dropout(0.8), # Because of decreased resolution, more aggressive dropout
+            nn.Linear(256, 10) # 10 classes for CIFAR-10
+        )
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        patch_size = 8
+        limits = [i for i in range(0, 32, patch_size)]
+        quadrants = []
+        for third in limits:
+            for fourth in limits:
+                quadrants.append(x[:, 
+                                   :, 
+                                   third:third+patch_size, 
+                                   fourth:fourth+patch_size])
+
+        quadrants = torch.stack(quadrants, dim=1)
+
+        # This code is taken directly from Gemini, though it uses modified values
+        # as defined above. I sought to make the code more flexible for when I used
+        # it in the N-shuffle case. --->
+        # Batch Size, # of Patches, Channels, Height, Width
+        B, N, C, H, W = quadrants.shape
+        quadrants = quadrants.view(B * N, C, H, W)
+
+        features = self.featureExtractor(quadrants) # [B*N, 64, 1, 1]
+        features = features.view(B, N, -1)  # [B, N, 64]
+        # <---
+
+        x = self.classifier(torch.mean(features, dim=1))
+        return x
 
 # ===================== Attention Models =====================
 
