@@ -303,9 +303,9 @@ A lower weight decay (0.02 vs 0.05 for the plain model) was used because the inf
 
 | Model                        | Clean Accuracy | Clean Loss | Patch-16 Accuracy | Patch-16 Loss | Gap (clean vs patch-16) |
 | ---------------------------- | -------------- | ---------- | ----------------- | ------------- | ----------------------- |
-| `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | **0.00%** ✅             |
+| `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | **0.00%**              |
 | `D-shuffletruffle-CNN`       | —              | —          | —                 | —             | —                       |
-| `D-shuffletruffle-Attention` | 77.66%         | 0.980      | 77.66%            | 0.980         | **0.00%** ✅             |
+| `D-shuffletruffle-Attention` | 77.66%         | 0.980      | 77.66%            | 0.980         | **0.00%**              |
 
 
 ---
@@ -427,9 +427,9 @@ The D-model's accuracy on patch-16 (77.66%) and D-model's accuracy on patch-8 (5
 
 | Model                        | Clean Accuracy | Clean Loss | Patch-8 Accuracy | Patch-8 Loss | Gap (clean vs patch-8) |
 | ---------------------------- | -------------- | ---------- | ---------------- | ------------ | ---------------------- |
-| `N-shuffletruffle-FC`        | 70.62%         | 0.878      | 70.62%           | 0.878        | **0.00%** ✅            |
+| `N-shuffletruffle-FC`        | 70.62%         | 0.878      | 70.62%           | 0.878        | **0.00%**             |
 | `N-shuffletruffle-CNN`       | —              | —          | —                | —            | —                      |
-| `N-shuffletruffle-Attention` | 76.80%         | 1.036      | 76.80%           | 1.036        | **0.00%** ✅            |
+| `N-shuffletruffle-Attention` | 76.80%         | 1.036      | 76.80%           | 1.036        | **0.00%**             |
 
 
 ---
