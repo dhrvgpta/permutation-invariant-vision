@@ -1,8 +1,11 @@
 data/
-__pycache__/
 *.pyc
-*.pth
 .venv/
 logs/
+plots/
+scripts/
+weights/
 .python-version
 .DS_Store
+.vscode/
+__pycache__/

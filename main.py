@@ -12,10 +12,10 @@ from torch.utils.data import Subset
 from dataset_class import PatchShuffled_CIFAR10
 from matplotlib import pyplot as plt
 import argparse
+import platform
+import os
 from compute_norm_stats import loadOrComputeNormStats
 
-
-# ===================== FC Models =====================
 
 class Net_FC(nn.Module):
     def __init__(self):
@@ -36,25 +36,89 @@ class Net_FC(nn.Module):
         return self.featureExtractor(self.flatten(x))
 
 
+class PatchMLPEncoder(nn.Module):
+    def __init__(self, patchDim, hiddenDim, embeddingDim, dropout):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(patchDim, hiddenDim),    nn.BatchNorm1d(hiddenDim),    nn.GELU(), nn.Dropout(dropout),
+            nn.Linear(hiddenDim, hiddenDim),   nn.BatchNorm1d(hiddenDim),    nn.GELU(), nn.Dropout(dropout),
+            nn.Linear(hiddenDim, embeddingDim), nn.BatchNorm1d(embeddingDim), nn.GELU(), nn.Dropout(dropout),
+        )
+
+    def forward(self, patches):
+        batchSize, numPatches, patchDim = patches.shape
+        embeddings = self.layers(patches.reshape(batchSize * numPatches, patchDim))
+        return embeddings.reshape(batchSize, numPatches, -1)
+
+
+class PatchSetAggregator(nn.Module):
+    def __init__(self, tokenDim, embeddingDim, dropout):
+        super().__init__()
+        self.layers = nn.Sequential(
+            nn.Linear(tokenDim * 2, tokenDim),  nn.BatchNorm1d(tokenDim),    nn.GELU(), nn.Dropout(dropout),
+            nn.Linear(tokenDim, embeddingDim),  nn.BatchNorm1d(embeddingDim), nn.GELU(), nn.Dropout(dropout),
+        )
+
+    def forward(self, tokens):
+        pooledMean = tokens.mean(dim=1)
+        pooledStd  = torch.sqrt(tokens.var(dim=1, unbiased=False) + 1e-6)
+        return self.layers(torch.cat([pooledMean, pooledStd], dim=1))
+
+
 class Net_D_shuffletruffle_FC(nn.Module):
+    patchSize        = 16
+    hiddenDim        = 1024
+    patchEmbeddingDim = 512
+    imageEmbeddingDim = 256
+    dropout          = 0.1
+
     def __init__(self):
-        super(Net_D_shuffletruffle_FC, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+        super().__init__()
+        patchDim = 3 * self.patchSize * self.patchSize
+        self.patchEncoder   = PatchMLPEncoder(patchDim, self.hiddenDim, self.patchEmbeddingDim, self.dropout)
+        self.setAggregator  = PatchSetAggregator(self.patchEmbeddingDim, self.imageEmbeddingDim, self.dropout)
+        self.classifier     = nn.Linear(self.imageEmbeddingDim, 10)
+
+    def extractPatches(self, x):
+        batchSize, channels, height, width = x.shape
+        p = self.patchSize
+        x = x.reshape(batchSize, channels, height // p, p, width // p, p)
+        x = x.permute(0, 2, 4, 1, 3, 5)
+        return x.reshape(batchSize, (height // p) * (width // p), channels * p * p)
+
+    def extractEmbedding(self, x):
+        return self.setAggregator(self.patchEncoder(self.extractPatches(x)))
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        return self.classifier(self.extractEmbedding(x))
+
 
 class Net_N_shuffletruffle_FC(nn.Module):
-    def __init__(self):
-        super(Net_N_shuffletruffle_FC, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
-    def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+    patchSize        = 8
+    hiddenDim        = 1024
+    patchEmbeddingDim = 512
+    imageEmbeddingDim = 256
+    dropout          = 0.1
 
-# ===================== CNN Models =====================
+    def __init__(self):
+        super().__init__()
+        patchDim = 3 * self.patchSize * self.patchSize
+        self.patchEncoder   = PatchMLPEncoder(patchDim, self.hiddenDim, self.patchEmbeddingDim, self.dropout)
+        self.setAggregator  = PatchSetAggregator(self.patchEmbeddingDim, self.imageEmbeddingDim, self.dropout)
+        self.classifier     = nn.Linear(self.imageEmbeddingDim, 10)
+
+    def extractPatches(self, x):
+        batchSize, channels, height, width = x.shape
+        p = self.patchSize
+        x = x.reshape(batchSize, channels, height // p, p, width // p, p)
+        x = x.permute(0, 2, 4, 1, 3, 5)
+        return x.reshape(batchSize, (height // p) * (width // p), channels * p * p)
+
+    def extractEmbedding(self, x):
+        return self.setAggregator(self.patchEncoder(self.extractPatches(x)))
+
+    def forward(self, x):
+        return self.classifier(self.extractEmbedding(x))
 
 class Net_CNN(nn.Module):
     def __init__(self):
@@ -83,37 +147,167 @@ class Net_N_shuffletruffle_CNN(nn.Module):
         x = self.flatten(x)
         return self.fc(x)
 
-# ===================== Attention Models =====================
+class TransformerEncoderBlock(nn.Module):
+    def __init__(self, embeddingDim, numHeads, mlpDim, dropout):
+        super().__init__()
+        self.layerNorm1 = nn.LayerNorm(embeddingDim)
+        self.attention = nn.MultiheadAttention(embeddingDim, numHeads, dropout=dropout, batch_first=True)
+        self.layerNorm2 = nn.LayerNorm(embeddingDim)
+        self.feedForward = nn.Sequential(
+            nn.Linear(embeddingDim, mlpDim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(mlpDim, embeddingDim),
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, x):
+        normalized = self.layerNorm1(x)
+        attended, _ = self.attention(normalized, normalized, normalized)
+        x = x + attended
+        x = x + self.feedForward(self.layerNorm2(x))
+        return x
+
 
 class Net_Attention(nn.Module):
+    patchSize    = 4
+    embeddingDim = 512
+    numHeads     = 8
+    numLayers    = 8
+    mlpDim       = 1024
+    dropout      = 0.1
+
     def __init__(self):
-        super(Net_Attention, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+        super().__init__()
+        numPatches = (32 // self.patchSize) ** 2
+        patchDim   = 3 * self.patchSize * self.patchSize
+
+        self.patchEmbedding  = nn.Linear(patchDim, self.embeddingDim)
+        self.clsToken        = nn.Parameter(torch.zeros(1, 1, self.embeddingDim))
+        self.positionalEmbed = nn.Parameter(torch.zeros(1, numPatches + 1, self.embeddingDim))
+        self.embedDropout    = nn.Dropout(self.dropout)
+
+        self.encoderBlocks = nn.ModuleList(
+            [TransformerEncoderBlock(self.embeddingDim, self.numHeads, self.mlpDim, self.dropout)
+             for _ in range(self.numLayers)]
+        )
+        self.layerNorm  = nn.LayerNorm(self.embeddingDim)
+        self.classifier = nn.Linear(self.embeddingDim, 10)
+
+        nn.init.trunc_normal_(self.positionalEmbed, std=0.02)
+        nn.init.trunc_normal_(self.clsToken,        std=0.02)
+
+    def extractPatches(self, x):
+        batchSize, channels, height, width = x.shape
+        p = self.patchSize
+        x = x.reshape(batchSize, channels, height // p, p, width // p, p)
+        x = x.permute(0, 2, 4, 1, 3, 5)
+        return x.reshape(batchSize, (height // p) * (width // p), channels * p * p)
+
+    def extractEmbedding(self, x):
+        tokens = self.patchEmbedding(self.extractPatches(x))
+        clsTokens = self.clsToken.expand(x.size(0), -1, -1)
+        tokens = torch.cat([clsTokens, tokens], dim=1) + self.positionalEmbed
+        tokens = self.embedDropout(tokens)
+        for block in self.encoderBlocks:
+            tokens = block(tokens)
+        return self.layerNorm(tokens[:, 0])
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        return self.classifier(self.extractEmbedding(x))
+
+
+class PatchCNNEncoder(nn.Module):
+    def __init__(self, patchSize, embeddingDim, dropout):
+        super().__init__()
+        innerDim = embeddingDim // 2
+        self.convLayers = nn.Sequential(
+            nn.Conv2d(3, innerDim, kernel_size=3, padding=1), nn.GELU(),
+            nn.Conv2d(innerDim, innerDim, kernel_size=3, padding=1), nn.GELU(),
+        )
+        self.pool      = nn.AdaptiveAvgPool2d(1)
+        self.project   = nn.Linear(innerDim, embeddingDim)
+        self.dropout   = nn.Dropout(dropout)
+
+    def forward(self, patches):
+        batchSize, numPatches, channels, height, width = patches.shape
+        patches = patches.reshape(batchSize * numPatches, channels, height, width)
+        features = self.pool(self.convLayers(patches)).squeeze(-1).squeeze(-1)
+        tokens = self.project(features)
+        return self.dropout(tokens.reshape(batchSize, numPatches, -1))
+
 
 class Net_D_shuffletruffle_Attention(nn.Module):
+    patchSize    = 16
+    embeddingDim = 768
+    numHeads     = 8
+    numLayers    = 10
+    mlpDim       = 2048
+    dropout      = 0.1
+
     def __init__(self):
-        super(Net_D_shuffletruffle_Attention, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+        super().__init__()
+        self.patchEncoder = PatchCNNEncoder(self.patchSize, self.embeddingDim, self.dropout)
+        self.encoderBlocks = nn.ModuleList(
+            [TransformerEncoderBlock(self.embeddingDim, self.numHeads, self.mlpDim, self.dropout)
+             for _ in range(self.numLayers)]
+        )
+        self.layerNorm  = nn.LayerNorm(self.embeddingDim)
+        self.classifier = nn.Linear(self.embeddingDim, 10)
+
+    def extractPatches(self, x):
+        batchSize, channels, height, width = x.shape
+        p = self.patchSize
+        x = x.reshape(batchSize, channels, height // p, p, width // p, p)
+        x = x.permute(0, 2, 4, 1, 3, 5)
+        return x.reshape(batchSize, (height // p) * (width // p), channels, p, p)
+
+    def extractEmbedding(self, x):
+        tokens = self.patchEncoder(self.extractPatches(x))
+        for block in self.encoderBlocks:
+            tokens = block(tokens)
+        return self.layerNorm(tokens).mean(dim=1)
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        return self.classifier(self.extractEmbedding(x))
+
 
 class Net_N_shuffletruffle_Attention(nn.Module):
+    patchSize    = 8
+    embeddingDim = 512
+    numHeads     = 8
+    numLayers    = 8
+    mlpDim       = 1024
+    dropout      = 0.1
+
     def __init__(self):
-        super(Net_N_shuffletruffle_Attention, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+        super().__init__()
+        self.patchEncoder = PatchCNNEncoder(self.patchSize, self.embeddingDim, self.dropout)
+        self.encoderBlocks = nn.ModuleList(
+            [TransformerEncoderBlock(self.embeddingDim, self.numHeads, self.mlpDim, self.dropout)
+             for _ in range(self.numLayers)]
+        )
+        self.layerNorm  = nn.LayerNorm(self.embeddingDim)
+        self.classifier = nn.Linear(self.embeddingDim, 10)
+
+    def extractPatches(self, x):
+        batchSize, channels, height, width = x.shape
+        p = self.patchSize
+        x = x.reshape(batchSize, channels, height // p, p, width // p, p)
+        x = x.permute(0, 2, 4, 1, 3, 5)
+        return x.reshape(batchSize, (height // p) * (width // p), channels, p, p)
+
+    def extractEmbedding(self, x):
+        tokens = self.patchEncoder(self.extractPatches(x))
+        for block in self.encoderBlocks:
+            tokens = block(tokens)
+        return self.layerNorm(tokens).mean(dim=1)
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        return self.classifier(self.extractEmbedding(x))
 
 
-def evalModel(model, dataLoader, criterion, device):
+def eval_model(model, dataLoader, criterion, device):
     correct = 0
     totalLoss = 0
     model.eval()
@@ -127,7 +321,8 @@ def evalModel(model, dataLoader, criterion, device):
     return totalLoss / len(dataLoader), 100 * correct / len(dataLoader.dataset)
 
 
-def plotAndSaveTrainingCurves(trainLosses, valLosses, trainAccuracies, valAccuracies, modelClass):
+def plotAndSaveTrainingCurves(trainLosses, valLosses, trainAccuracies, valAccuracies, modelClass,
+                              shuffledValAccuracies8=None, shuffledValAccuracies16=None):
     epochs = range(1, len(trainLosses) + 1)
 
     fig, axis = plt.subplots()
@@ -144,6 +339,10 @@ def plotAndSaveTrainingCurves(trainLosses, valLosses, trainAccuracies, valAccura
     fig, axis = plt.subplots()
     axis.plot(epochs, trainAccuracies, label='Train Accuracy')
     axis.plot(epochs, valAccuracies, label='Val Accuracy')
+    if shuffledValAccuracies8 is not None:
+        axis.plot(epochs, shuffledValAccuracies8, label='Shuffled Val Accuracy (patch-8)', linestyle='--')
+    if shuffledValAccuracies16 is not None:
+        axis.plot(epochs, shuffledValAccuracies16, label='Shuffled Val Accuracy (patch-16)', linestyle='--')
     axis.set_xlabel('Epoch')
     axis.set_ylabel('Accuracy (%)')
     axis.set_title(f'{modelClass} — Accuracy')
@@ -157,10 +356,43 @@ def buildTrainTransform(mean, std):
     return transforms.Compose([
         transforms.RandomCrop(32, padding=4),
         transforms.RandomHorizontalFlip(),
-        transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+        transforms.RandAugment(num_ops=2, magnitude=9),
         transforms.ToTensor(),
         transforms.Normalize(mean=mean.tolist(), std=std.tolist()),
     ])
+
+
+def buildFCShuffletruffleTrainTransform(mean, std):
+    return transforms.Compose([
+        transforms.RandomCrop(32, padding=4),
+        transforms.RandomHorizontalFlip(),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=mean.tolist(), std=std.tolist()),
+    ])
+
+
+def buildTrainTransformForModel(modelClass, mean, std):
+    if modelClass in ('D-shuffletruffle-FC', 'N-shuffletruffle-FC'):
+        return buildFCShuffletruffleTrainTransform(mean, std)
+    return buildTrainTransform(mean, std)
+
+
+def buildCriterion(modelClass):
+    if modelClass in ('D-shuffletruffle-FC', 'N-shuffletruffle-FC'):
+        return nn.CrossEntropyLoss()
+    return nn.CrossEntropyLoss(label_smoothing=0.05)
+
+
+def buildScheduler(optimizer, epochs, modelClass):
+    if modelClass in ('D-shuffletruffle-FC', 'N-shuffletruffle-FC'):
+        warmupEpochs = max(1, epochs // 20)
+        startFactor  = 0.2
+    else:
+        warmupEpochs = max(1, epochs // 10)
+        startFactor  = 0.1
+    warmupScheduler = optim.lr_scheduler.LinearLR(optimizer, start_factor=startFactor, end_factor=1.0, total_iters=warmupEpochs)
+    cosineScheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs - warmupEpochs), eta_min=1e-6)
+    return optim.lr_scheduler.SequentialLR(optimizer, schedulers=[warmupScheduler, cosineScheduler], milestones=[warmupEpochs])
 
 
 def buildNormalizedTransform(mean, std):
@@ -183,6 +415,31 @@ def buildModel(modelClass):
         'N-shuffletruffle-Attention':   Net_N_shuffletruffle_Attention,
     }
     return modelMap[modelClass]()
+
+
+def shufflePatches(imageTensor, patchSize):
+    channels, height, width = imageTensor.shape
+    numPatchesPerRow = height // patchSize
+    patches = imageTensor.reshape(channels, numPatchesPerRow, patchSize, numPatchesPerRow, patchSize)
+    patches = patches.permute(1, 3, 0, 2, 4).reshape(-1, channels, patchSize, patchSize)
+    shuffledOrder = torch.randperm(patches.size(0))
+    patches = patches[shuffledOrder]
+    patches = patches.reshape(numPatchesPerRow, numPatchesPerRow, channels, patchSize, patchSize)
+    patches = patches.permute(2, 0, 3, 1, 4).reshape(channels, height, width)
+    return patches
+
+
+def buildShuffledValLoader(valset, patchSize, batchSize, pinMemory):
+    images, labels = [], []
+    for image, label in valset:
+        images.append(shufflePatches(image, patchSize))
+        labels.append(label)
+    shuffledDataset = torch.utils.data.TensorDataset(
+        torch.stack(images), torch.tensor(labels)
+    )
+    return torch.utils.data.DataLoader(
+        shuffledDataset, batch_size=batchSize, shuffle=False, num_workers=0, pin_memory=pinMemory
+    )
 
 
 def main(epochs=100,
@@ -208,7 +465,7 @@ def main(epochs=100,
 
     mean, std = loadOrComputeNormStats(Subset(rawDataset, trainIndices))
 
-    trainTransform = buildTrainTransform(mean, std)
+    trainTransform = buildTrainTransformForModel(model_class, mean, std)
     normalizedTransform = buildNormalizedTransform(mean, std)
 
     trainDataset = torchvision.datasets.CIFAR10(root='./data', train=True, download=False, transform=trainTransform)
@@ -218,27 +475,43 @@ def main(epochs=100,
     trainset = Subset(trainDataset, trainIndices)
     valset   = Subset(valDataset, valIndices)
 
-    pinMemory = device.type == 'cuda'
+    isX86Cuda = device.type == 'cuda' and not platform.machine().startswith('aarch')
+    pinMemory = isX86Cuda
 
-    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True,  num_workers=10, pin_memory=pinMemory, persistent_workers=True, prefetch_factor=4)
-    valloader   = torch.utils.data.DataLoader(valset,   batch_size=batch_size, shuffle=False, num_workers=4,  pin_memory=pinMemory)
+    numWorkers = min(8, os.cpu_count() or 4)
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True,  num_workers=numWorkers, pin_memory=pinMemory, persistent_workers=pinMemory, prefetch_factor=4 if pinMemory else 2)
+    valloader   = torch.utils.data.DataLoader(valset,   batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=pinMemory)
     testloader  = torch.utils.data.DataLoader(testset,  batch_size=batch_size, shuffle=False, num_workers=4,  pin_memory=pinMemory)
 
-    net = buildModel(model_class).to(device)
-    if device.type == 'cuda':
-        net = torch.compile(net)
-    print(net)
+    rawNet = buildModel(model_class).to(device)
+    net = rawNet
+    print(rawNet)
 
-    criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+    isShuffletruffleModel = model_class in (
+        'D-shuffletruffle-FC', 'N-shuffletruffle-FC',
+        'D-shuffletruffle-CNN', 'N-shuffletruffle-CNN',
+        'D-shuffletruffle-Attention', 'N-shuffletruffle-Attention',
+    )
+    isDModel = model_class in ('D-shuffletruffle-FC', 'D-shuffletruffle-CNN', 'D-shuffletruffle-Attention')
+    isNModel = model_class in ('N-shuffletruffle-FC', 'N-shuffletruffle-CNN', 'N-shuffletruffle-Attention')
+
+    if isDModel:
+        print('Building shuffled val loader for patch size 16...')
+        shuffledValLoader16 = buildShuffledValLoader(valset, 16, batch_size, pinMemory)
+    if isNModel:
+        print('Building shuffled val loaders for patch sizes 8 and 16...')
+        shuffledValLoader8  = buildShuffledValLoader(valset, 8,  batch_size, pinMemory)
+        shuffledValLoader16 = buildShuffledValLoader(valset, 16, batch_size, pinMemory)
+
+    criterion = buildCriterion(model_class)
     optimizer = optim.AdamW(net.parameters(), lr=learning_rate, weight_decay=l2_regularization)
-    scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=7)
+    scheduler = buildScheduler(optimizer, epochs, model_class)
 
     trainLosses, valLosses = [], []
     trainAccuracies, valAccuracies = [], []
+    shuffledValAccuracies8, shuffledValAccuracies16 = [], []
 
-    bestValLoss = float('inf')
-    epochsWithoutImprovement = 0
-    patience = 15
+    bestCheckpointMetric = 0.0
 
     try:
         for epoch in range(epochs):
@@ -259,38 +532,53 @@ def main(epochs=100,
 
             trainLoss = runningLoss / len(trainloader)
             trainAccuracy = 100 * correct / len(trainloader.dataset)
-            validationLoss, validationAccuracy = evalModel(net, valloader, criterion, device)
+            validationLoss, validationAccuracy = eval_model(net, valloader, criterion, device)
 
             trainLosses.append(trainLoss)
             valLosses.append(validationLoss)
             trainAccuracies.append(trainAccuracy)
             valAccuracies.append(validationAccuracy)
 
-            scheduler.step(validationLoss)
-
-            print('epoch - %d loss: %.3f accuracy: %.3f val_loss: %.3f val_acc: %.3f' % (
-                epoch + 1, trainLoss, trainAccuracy, validationLoss, validationAccuracy))
-
-            if validationLoss < bestValLoss:
-                bestValLoss = validationLoss
-                epochsWithoutImprovement = 0
-                torch.save(net.state_dict(), f'{model_class}.pth')
+            if isShuffletruffleModel:
+                if isDModel:
+                    _, shuffledValAccuracy16 = eval_model(net, shuffledValLoader16, criterion, device)
+                    shuffledValAccuracies16.append(shuffledValAccuracy16)
+                    checkpointMetric = shuffledValAccuracy16
+                    print('epoch - %d loss: %.3f accuracy: %.3f val_loss: %.3f val_acc: %.3f shuffled_val_acc_16: %.3f' % (
+                        epoch + 1, trainLoss, trainAccuracy, validationLoss, validationAccuracy, shuffledValAccuracy16))
+                else:
+                    _, shuffledValAccuracy8  = eval_model(net, shuffledValLoader8,  criterion, device)
+                    _, shuffledValAccuracy16 = eval_model(net, shuffledValLoader16, criterion, device)
+                    shuffledValAccuracies8.append(shuffledValAccuracy8)
+                    shuffledValAccuracies16.append(shuffledValAccuracy16)
+                    checkpointMetric = (shuffledValAccuracy8 + shuffledValAccuracy16) / 2.0
+                    print('epoch - %d loss: %.3f accuracy: %.3f val_loss: %.3f val_acc: %.3f shuffled_val_acc_8: %.3f shuffled_val_acc_16: %.3f' % (
+                        epoch + 1, trainLoss, trainAccuracy, validationLoss, validationAccuracy, shuffledValAccuracy8, shuffledValAccuracy16))
             else:
-                epochsWithoutImprovement += 1
-                if epochsWithoutImprovement >= patience:
-                    print(f'Early stopping at epoch {epoch + 1}')
-                    break
+                checkpointMetric = validationAccuracy
+                print('epoch - %d loss: %.3f accuracy: %.3f val_loss: %.3f val_acc: %.3f' % (
+                    epoch + 1, trainLoss, trainAccuracy, validationLoss, validationAccuracy))
+
+            scheduler.step()
+
+            if checkpointMetric > bestCheckpointMetric:
+                bestCheckpointMetric = checkpointMetric
+                torch.save(rawNet.state_dict(), f'{model_class}.pth')
 
         print('Finished training')
     except KeyboardInterrupt:
         pass
 
-    plotAndSaveTrainingCurves(trainLosses, valLosses, trainAccuracies, valAccuracies, model_class)
+    plotAndSaveTrainingCurves(
+        trainLosses, valLosses, trainAccuracies, valAccuracies, model_class,
+        shuffledValAccuracies8=shuffledValAccuracies8 if shuffledValAccuracies8 else None,
+        shuffledValAccuracies16=shuffledValAccuracies16 if shuffledValAccuracies16 else None,
+    )
 
-    net.load_state_dict(torch.load(f'{model_class}.pth'))
-    net.eval()
+    rawNet.load_state_dict(torch.load(f'{model_class}.pth', map_location=device, weights_only=True))
+    rawNet.eval()
 
-    testLoss, testAccuracy = evalModel(net, testloader, criterion, device)
+    testLoss, testAccuracy = eval_model(rawNet, testloader, criterion, device)
     print('Test loss: %.3f accuracy: %.3f' % (testLoss, testAccuracy))
 
     for patchSize in [16, 8]:
@@ -300,7 +588,7 @@ def main(epochs=100,
         patchShuffleTestloader = torch.utils.data.DataLoader(
             patchShuffleTestset, batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=pinMemory
         )
-        patchShuffleTestLoss, patchShuffleTestAccuracy = evalModel(net, patchShuffleTestloader, criterion, device)
+        patchShuffleTestLoss, patchShuffleTestAccuracy = eval_model(rawNet, patchShuffleTestloader, criterion, device)
         print(f'Patch shuffle test loss for patch-size {patchSize}: {patchShuffleTestLoss:.3f} accuracy: {patchShuffleTestAccuracy:.3f}')
 
 
@@ -314,7 +602,7 @@ if __name__ == '__main__':
                                  'Plain-Old-CIFAR10-Attention', 'D-shuffletruffle-Attention', 'N-shuffletruffle-Attention'],
                         help="specifies the model class that needs to be used for training, validation and testing.")
     parser.add_argument('--batch_size', type=int, default=128, help="batch size for training")
-    parser.add_argument('--learning_rate', type=float, default=0.01, help="learning rate for training")
+    parser.add_argument('--learning_rate', type=float, default=1e-2, help="learning rate for training")
     parser.add_argument('--l2_regularization', type=float, default=0.0, help="l2 regularization for training")
 
     args = parser.parse_args()
