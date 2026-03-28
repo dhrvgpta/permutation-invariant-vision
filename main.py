@@ -120,32 +120,108 @@ class Net_N_shuffletruffle_FC(nn.Module):
     def forward(self, x):
         return self.classifier(self.extractEmbedding(x))
 
+CIFAR_DIM = 32
+
 class Net_CNN(nn.Module):
     def __init__(self):
         super(Net_CNN, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
-    def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        self.featureExtractor = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 16x16
 
-class Net_D_shuffletruffle_CNN(nn.Module):
-    def __init__(self):
-        super(Net_D_shuffletruffle_CNN, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
-    def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 8x8
 
-class Net_N_shuffletruffle_CNN(nn.Module):
-    def __init__(self):
-        super(Net_N_shuffletruffle_CNN, self).__init__()
-        self.fc = nn.Linear(3*32*32, 10)
-        self.flatten = nn.Flatten()
+            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU() # 8x8
+        )
+
+        self.classifier = nn.Sequential(
+            nn.Flatten(), # 2D -> 1D
+            nn.Linear(128*8*8, 256), 
+            nn.BatchNorm1d(256), 
+            nn.ReLU(), 
+            nn.Dropout(0.5), # Aggressive dropout (0.5 from NLP std practice)
+            nn.Linear(256, 10) # 10 classes for CIFAR-10
+        )
+
     def forward(self, x):
-        x = self.flatten(x)
-        return self.fc(x)
+        x = self.featureExtractor(x)
+        x = self.classifier(x)
+        return x
+    
+class Shuffletruffle_CNN(nn.Module):
+    # Default is CIFAR_DIM, which should just be the original image
+    def __init__(self, patch_size=CIFAR_DIM):
+        super(Shuffletruffle_CNN, self).__init__()
+
+        self.patch_size = patch_size
+
+        self.featureExtractor = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(32),
+            nn.ReLU(), # 16x16
+
+            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(64),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2, stride=2), # 8x8
+
+            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(), # 8x8
+
+            nn.AdaptiveAvgPool2d((1,1))
+        )
+
+        self.classifier = nn.Sequential(
+            # Flatten done by Adaptive Pool, use 128 channels above
+            nn.Linear(128, 256), 
+            nn.BatchNorm1d(256), 
+            nn.ReLU(), 
+            nn.Dropout(0.8), # Because of decreased resolution, more aggressive dropout
+            nn.Linear(256, 10) # 10 classes for CIFAR-10
+        )
+
+    def forward(self, x):
+        limits = [i for i in range(0, CIFAR_DIM, self.patch_size)]
+        patches = []
+        for third in limits:
+            for fourth in limits:
+                patches.append(x[:, 
+                                   :, 
+                                   third:third+self.patch_size, 
+                                   fourth:fourth+self.patch_size])
+
+        patches = torch.stack(patches, dim=1)
+
+        # This code is taken directly from Gemini, though it uses modified values
+        # as defined above. I sought to make the code more flexible for when I used
+        # it in the N-shuffle case. --->
+        # Batch Size, # of Patches, Channels, Height, Width
+        B, N, C, H, W = patches.shape
+        patches = patches.view(B * N, C, H, W)
+
+        features = self.featureExtractor(patches) # [B*N, 64, 1, 1]
+        features = features.view(B, N, -1)  # [B, N, 64]
+        # <---
+
+        x = self.classifier(torch.mean(features, dim=1))
+        return x
+
+class Net_D_shuffletruffle_CNN(Shuffletruffle_CNN):
+    def __init__(self):
+        super().__init__(patch_size=16)
+        
+
+class Net_N_shuffletruffle_CNN(Shuffletruffle_CNN):
+    def __init__(self):
+        super().__init__(patch_size=8)
 
 class TransformerEncoderBlock(nn.Module):
     def __init__(self, embeddingDim, numHeads, mlpDim, dropout):
