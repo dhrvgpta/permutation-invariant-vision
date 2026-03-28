@@ -91,10 +91,10 @@ class Net_CNN(nn.Module):
         x = self.classifier(x)
         return x
     
-class Shuffletruffle_CNN(nn.module):
+class Shuffletruffle_CNN(nn.Module):
     # Default is CIFAR_DIM, which should just be the original image
     def __init__(self, patch_size=CIFAR_DIM):
-        super(Net_D_shuffletruffle_CNN, self).__init__()
+        super(Shuffletruffle_CNN, self).__init__()
 
         self.patch_size = patch_size
 
