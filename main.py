@@ -125,6 +125,8 @@ CIFAR_DIM = 32
 class Net_CNN(nn.Module):
     def __init__(self):
         super(Net_CNN, self).__init__()
+        self.flatten = nn.Flatten()
+        
         self.featureExtractor = nn.Sequential(
             nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
             nn.BatchNorm2d(32),
@@ -164,6 +166,7 @@ class Shuffletruffle_CNN(nn.Module):
     # Default is CIFAR_DIM, which should just be the original image
     def __init__(self, patch_size=CIFAR_DIM):
         super(Shuffletruffle_CNN, self).__init__()
+        self.flatten = nn.Flatten()
 
         self.patch_size = patch_size
 
