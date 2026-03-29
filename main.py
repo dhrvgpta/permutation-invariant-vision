@@ -160,6 +160,7 @@ class Net_CNN(nn.Module):
     
     # embedding extraction duplicated from Net_FC
     def extractEmbedding(self, x):
+        x = self.featureExtractor(x)
         return self.fullyConnected(self.flatten(x))
     
 class Shuffletruffle_CNN(nn.Module):
@@ -226,6 +227,7 @@ class Shuffletruffle_CNN(nn.Module):
     
     # same as in Net_CNN
     def extractEmbedding(self, x):
+        x = self.featureExtractor(x)
         return self.fullyConnected(self.flatten(x))
 
 class Net_D_shuffletruffle_CNN(Shuffletruffle_CNN):
