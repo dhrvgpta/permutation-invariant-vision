@@ -736,6 +736,18 @@ The fundamental challenge is achieving high clean accuracy while maintaining per
 
 **Equivariant neural networks:** Networks designed using the theory of group-equivariant convolutions can be constructed to be exactly invariant to specific symmetry groups, including permutation groups. This is a more principled approach to invariance than architectural tricks and could achieve both higher accuracy and provable invariance simultaneously.
 
+## Relative Contributions
+
+The bulk of the code was done by Dhruv. He created the FC and Attention models for all three tasks. The automated training and PCA code were written by him too.
+
+The CNN portions were done by Lucas. He drafted the core architecture and adapted it for the N_ and D_shuffletruffle variants.
+
+Each author wrote the portion of this README corresponding to their respective models. Comparative analysis between models was done by each as appropriate. Additional writing, including references, was written by Dhruv.
+
+Each attests the accuracy of this statement of contributions below.  
+[ ] Dhruv Gupta  
+[x] Lucas Stewart
+
 ## References
 
 [1] Preliminary run (Job 6639579, Big Red 200, Sun Mar 15 2026) — `Net_Attention` with linear patch embedding and `ReduceLROnPlateau` scheduler, no warmup. Logged val accuracy 75.94% at epoch 101 (early stopped). Training log available in `logs/Vit_1.out`.
