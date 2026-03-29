@@ -105,6 +105,12 @@ Flatten → Linear(3072, 2048) → BatchNorm1d → GELU → Dropout(0.2)
 | Patch-16 | 2.139 | 29.69%   |
 | Patch-8  | 2.377 | 21.81%   |
 
+**Training Loss**
+![`Net_FC Training Loss`](plots/Plain-Old-CIFAR10-FC_loss.png)
+
+**Accuracy**
+![`Net_FC Accuracy`](plots/Plain-Old-CIFAR10-FC_accuracy.png)
+
 
 #### Discussion
 
@@ -172,6 +178,11 @@ Flatten -> Linear(8192, 256) -> BatchNorm1d -> ReLU -> Dropout(0.5) ->
 | Patch-16 | 1.430 | 55.84%   |
 | Patch-8  | 2.192 | 34.58%   |
 
+**Training Loss**
+![`Net_CNN Training Loss`](plots/Plain-Old-CIFAR10-CNN_loss.png)
+
+**Accuracy**
+![`Net_CNN Accuracy`](plots/Plain-Old-CIFAR10-CNN_accuracy.png)
 
 #### Discussion
 
@@ -224,6 +235,11 @@ x → LayerNorm → MultiheadAttention → + residual
 | Patch-16 | 1.894 | 55.16%   |
 | Patch-8  | 2.059 | 50.92%   |
 
+**Training Loss**
+![`Net_Attention Training Loss`](plots/Plain-Old-CIFAR10-Attention_loss.png)
+
+**Accuracy**
+![`Net_Attention Accuracy`](plots/Plain-Old-CIFAR10-Attention_accuracy.png)
 
 #### Discussion
 
@@ -299,6 +315,12 @@ Image → 4 patches (16×16×3 = 768 dims each)
 
 Accuracy gap (clean vs patch-16): **0.00%**
 
+**Training Loss**
+![`D_shuffletruffle_FC Training Loss`](plots/D-shuffletruffle-FC_loss.png)
+
+**Accuracy**
+![`D_shuffletruffle_FC Accuracy`](plots/D-shuffletruffle-FC_accuracy.png)
+
 #### Discussion
 
 The 0.00% gap between clean and patch-16 accuracy is exact and confirmed from epoch 1 throughout all 200 training epochs — it is architectural, not learned. The mean and standard deviation of a set of vectors are both symmetric functions: `mean(permutation(T)) = mean(T)` and `std(permutation(T)) = std(T)` for any permutation. Since the D-model uses 16×16 patches and the test file shuffles at 16×16 granularity, shuffling only rearranges the token order — the set itself is unchanged, so the model's output is identical.
@@ -339,6 +361,12 @@ The architecture of the CNN is identical to the original Net_CNN with two caveat
 
 
 Accuracy gap (clean vs patch-16): **0.00%**
+
+**Training Loss**
+![`D_shuffletruffle_CNN Training Loss`](plots/D-shuffletruffle-CNN_loss.png)
+
+**Accuracy**
+![`D_shuffletruffle_CNN Accuracy`](plots/D-shuffletruffle-CNN_accuracy.png)
 
 #### Discussion
 
@@ -393,6 +421,12 @@ Image → 4 patches (16×16, kept as spatial tensors)
 
 
 Accuracy gap (clean vs patch-16): **0.00%**
+
+**Training Loss**
+![`D_shuffletruffle_Attention Training Loss`](plots/D-shuffletruffle-Attention_loss.png)
+
+**Accuracy**
+![`D_shuffletruffle_Attention Accuracy`](plots/D-shuffletruffle-Attention_accuracy.png)
 
 #### Discussion
 
@@ -469,6 +503,12 @@ Image → 16 patches (8×8×3 = 192 dims each)
 Accuracy gap (clean vs patch-8): **0.00%**
 Accuracy gap (clean vs patch-16): **0.00%**
 
+**Training Loss**
+![`N_shuffletruffle_FC Training Loss`](plots/N-shuffletruffle-FC_loss.png)
+
+**Accuracy**
+![`N_shuffletruffle_FC Accuracy`](plots/N-shuffletruffle-FC_accuracy.png)
+
 #### Discussion
 
 The N-model achieves identical loss (0.878) and accuracy (70.62%) on all three test sets — the same checkpoint, identical predictions regardless of whether patches are unshuffled, shuffled at 8×8, or shuffled at 16×16 granularity. This perfect tri-invariance arises because: (1) the 8×8 patch size means 8×8 shuffling only permutes tokens, and (2) a 16×16 shuffle simply permutes groups of four 8×8 tokens, which is still a permutation of the full 16-token set. Both are handled by the same symmetric aggregation.
@@ -506,6 +546,11 @@ The architecture is identical to `Net_D_shuffletruffle_CNN` as it uses the same 
 
 Accuracy gap (clean vs patch-8): **0.00%**
 Accuracy gap (clean vs patch-16): **0.00%**
+
+![`N_shuffletruffle_CNN Training Loss`](plots/N-shuffletruffle-CNN_loss.png)
+
+**Accuracy**
+![`N_shuffletruffle_CNN Accuracy`](plots/N-shuffletruffle-CNN_accuracy.png)
 
 #### Discussion
 
@@ -555,6 +600,11 @@ Image → 16 patches (8×8, kept as spatial tensors)
 
 Accuracy gap (clean vs patch-8): **0.00%**  
 Accuracy gap (clean vs patch-16): **0.00%**
+
+![`N_shuffletruffle_Attention Training Loss`](plots/N-shuffletruffle-Attention_loss.png)
+
+**Accuracy**
+![`N_shuffletruffle_Attention Accuracy`](plots/N-shuffletruffle-Attention_accuracy.png)
 
 #### Discussion
 
