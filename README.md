@@ -168,9 +168,9 @@ Flatten -> Linear(8192, 256) -> BatchNorm1d -> ReLU -> Dropout(0.5) ->
 
 | Test Set | Loss  | Accuracy |
 | -------- | ----- | -------- |
-| Clean    | 1.173 | 71.59%   |
-| Patch-16 | 1.824 | 40.50%   |
-| Patch-8  | 2.117 | 30.41%   |
+| Clean    | 0.631 | 88.02%   |
+| Patch-16 | 1.430 | 55.84%   |
+| Patch-8  | 2.192 | 34.58%   |
 
 
 #### Discussion
@@ -409,9 +409,9 @@ A lower weight decay (0.02 vs 0.05 for the plain model) was used because the inf
 
 | Model                        | Clean Accuracy | Clean Loss | Patch-16 Accuracy | Patch-16 Loss | Gap (clean vs patch-16) |
 | ---------------------------- | -------------- | ---------- | ----------------- | ------------- | ----------------------- |
-| `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | **0.00%**              |
-| `D-shuffletruffle-CNN`       | 80.63%         | 0.985      | 80.63%            | 0.985         | **0.00%** —                       |
-| `D-shuffletruffle-Attention` | 77.66%         | 0.980      | 77.66%            | 0.980         | **0.00%**              |
+| `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | **0.00%**               |
+| `D-shuffletruffle-CNN`       | 80.63%         | 0.985      | 80.63%            | 0.985         | **0.00%**               |
+| `D-shuffletruffle-Attention` | 77.66%         | 0.980      | 77.66%            | 0.980         | **0.00%**               |
 
 
 ---
@@ -588,7 +588,7 @@ All 9 models evaluated on all 3 test sets (test accuracy % / test loss):
 | `Net_FC`                     | 65.62%         | 1.129      | 29.69%            | 2.139         | 21.81%           | 2.377        |
 | `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | 33.69%           | 2.239        |
 | `N-shuffletruffle-FC`        | 70.62%         | 0.878      | 70.62%            | 0.878         | 70.62%           | 0.878        |
-| `Net_CNN`                    | -         | -      | -            | -         | -           | -        |
+| `Net_CNN`                    | 88.02%         | 0.631      | 55.84%            | 1.430         | 34.58%           | 2.192        |
 | `D-shuffletruffle-CNN`       | 80.63%         | 0.985      | 80.63%            | 0.985         | 59.63%           | 1.428        |
 | `N-shuffletruffle-CNN`       | 75.39%         | 1.097      | 75.39%            | 1.097         | 75.39%           | 1.097        |
 | `Net_Attention`              | 88.24%         | 0.677      | 55.16%            | 1.894         | 50.92%           | 2.059        |
@@ -610,9 +610,9 @@ The embedding dimensions per model are:
 | `Net_FC`                     | 256           |
 | `D-shuffletruffle-FC`        | 256           |
 | `N-shuffletruffle-FC`        | 256           |
-| `Net_CNN`                    | —             |
-| `D-shuffletruffle-CNN`       | —             |
-| `N-shuffletruffle-CNN`       | —             |
+| `Net_CNN`                    | 256           |
+| `D-shuffletruffle-CNN`       | 256           |
+| `N-shuffletruffle-CNN`       | 256           |
 | `Net_Attention`              | 512           |
 | `D-shuffletruffle-Attention` | 768           |
 | `N-shuffletruffle-Attention` | 512           |
@@ -620,15 +620,26 @@ The embedding dimensions per model are:
 
 ### PCA Visualisations
 
-| `Net_FC`                     |  |
-| `D-shuffletruffle-FC`        |  |
-| `N-shuffletruffle-FC`        |  |
-| `Net_CNN`                    | — |
-| `D-shuffletruffle-CNN`       | — |
-| `N-shuffletruffle-CNN`       | — |
-| `Net_Attention`              |  |
-| `D-shuffletruffle-Attention` |  |
-| `N-shuffletruffle-Attention` |  |
+#### Net_FC
+![Net_FC plot](./pca_plots/pca-Plain-Old-CIFAR10-FC.png)
+#### D_shuffletruffle_FC
+![D_shuffletruffle_FC plot](./pca_plots/pca-D-shuffletruffle-FC.png)
+#### N_shuffletruffle_FC
+![N_shuffletruffle_FC plot](./pca_plots/pca-N-shuffletruffle-FC.png)
+
+#### Net_CNN
+![Net_CNN plot](./pca_plots/pca-Plain-Old-CIFAR10-CNN.png)
+#### D_shuffletruffle_CNN
+![D_shuffletruffle_CNN plot](./pca_plots/pca-D-shuffletruffle-CNN.png)
+#### N_shuffletruffle_CNN
+![N_shuffletruffle_CNN plot](./pca_plots/pca-N-shuffletruffle-CNN.png)
+
+#### Net_Attention
+![Net_Attention plot](./pca_plots/pca-Plain-Old-CIFAR10-Attention.png)
+#### D_shuffletruffle_Attention
+![D_shuffletruffle_Attention plot](./pca_plots/pca-D-shuffletruffle-Attention.png)
+#### N_shuffletruffle_Attention
+![N_shuffletruffle_Attention plot](./pca_plots/pca-N-shuffletruffle-Attention.png)
 
 ### PCA Insights
 
@@ -640,16 +651,26 @@ The PCA explained variance numbers (PC1 + PC2 combined) from our run are:
 | `Net_FC`                     | 0.131 | 0.124 | 25.5% |
 | `D-shuffletruffle-FC`        | 0.185 | 0.119 | 30.4% |
 | `N-shuffletruffle-FC`        | 0.176 | 0.151 | 32.7% |
+| `Net_CNN`                    | 0.175 | 0.110 | 28.5% |
+| `D-shuffletruffle-CNN`       | 0.293 | 0.195 | 48.8% |
+| `N-shuffletruffle-CNN`       | 0.328 | 0.187 | 51.5% |
 | `Net_Attention`              | 0.203 | 0.143 | 34.6% |
 | `D-shuffletruffle-Attention` | 0.160 | 0.118 | 27.8% |
 | `N-shuffletruffle-Attention` | 0.213 | 0.147 | 36.0% |
 
 
-**Plain models (`Net_FC`, `Net_Attention`):** The three variants (original, patch-16, patch-8) of the same image map to visually distinct regions of PCA space. Because these models are position-dependent, a shuffled image produces a completely different activation pattern from its clean counterpart, which is why the three marker shapes (circle, triangle, square) appear scattered rather than stacked. `Net_Attention` shows the cleanest class separation among the plain models, consistent with its higher clean accuracy (88.24% vs 65.62%), and its higher explained variance (34.6% vs 25.5%) reflects its stronger learned feature structure.
+**Plain models (`Net_FC`, `Net_Attention`, `Net_CNN`):** 
+Some clustering can be observed within each model depending on image class. This is most readily apparent in the `Net_Attention` results as three distinct regions are formed. The image variants, however, are generally not clustered, with a few light exceptions such as the Original images for the classes airplane and ship under `Net_Attention`. This, alongside the total percentages, implies that the models are generally learning rich feature embeddings as reduction to two dimensions does not adequately distinguish the classes.
 
-**D-shuffletruffle models:** In both the FC and Attention variants, the circle (original) and triangle (patch-16) markers from the same image coincide at the same point — they are not just close, they are identical to floating point precision. This directly visualises the architectural guarantee: the model computes the same embedding regardless of 16×16 token order, so the two scatter onto exactly the same 2D coordinate. The square (patch-8) markers scatter to different positions because 8×8 shuffling modifies the content inside each 16×16 patch, not just the token order. `D-shuffletruffle-Attention` has lower explained variance (27.8%) than `Net_Attention` (34.6%), reflecting the information bottleneck of operating on only 4 tokens.
+
+**D-shuffletruffle models:** 
+In both the FC and Attention variants, the circle (original) and triangle (patch-16) markers from the same image coincide at the same point — they are not just close, they are identical to floating point precision. This directly visualises the architectural guarantee: the model computes the same embedding regardless of 16×16 token order, so the two scatter onto exactly the same 2D coordinate. The square (patch-8) markers scatter to different positions because 8×8 shuffling modifies the content inside each 16×16 patch, not just the token order. `D-shuffletruffle-Attention` has lower explained variance (27.8%) than `Net_Attention` (34.6%), reflecting the information bottleneck of operating on only 4 tokens.
+
+With the CNN model, however, this overlap does not exist. This indicates that the model, as in the various experiments, is still learning to distinguish the shuffled and un-shuffled image variants. That this has not affected the overall accuracy at all, alongside the high variance explained by the two principle components, indicates that there may be an error in the embedding extraction for the CNNs. The average of the patches should have removed any locality information that would have allowed the two variants to be distinguished, but that is plainly not evident in the generated graphs.
 
 **N-shuffletruffle models:** All three markers from the same image — circle, triangle, and square — coincide at a single point. This is the strongest form of invariance: the model produces identical embeddings whether it sees the original image, a 16×16-shuffled version, or an 8×8-shuffled version. `N-shuffletruffle-Attention` achieves the highest explained variance of all six models (36.0%), suggesting that its 16-token mean-pooled representation produces the most structured and class-separable embedding space. The class clusters in the N-Attention PCA plot are visibly tighter and better-separated than in any other model, while each image still appears as a single point regardless of which shuffle variant was used.
+
+As with the `D-shuffletruffle-CNN`, there is generally clear class clustering but not a collapsing of the variants into a single component. The explained variance, meanwhile, has jumped to 51.5%, the highest of any of the models tested. As before, due to the averaging of the patches against each other, the shuffled and un-shuffled images should be interpreted identically. Thus, there is likely an issue with the final embedding extraction. Alternatively, since the patches are interpeted as independent images within a batch, it is possible that during training the order of the patches may somehow be learned by the model. I do not see how it could be architecturally, but if so that would explain the discrepancy since shuffled and un-shuffled images would have patches in differnet orders within a batch.
 
 The PCA plots confirm that permutation invariance is not merely a test-set accuracy statistic — it is a geometric property of the embedding space. The invariant models literally collapse three input variants onto one output point, while the non-invariant models scatter them across the space.
 
