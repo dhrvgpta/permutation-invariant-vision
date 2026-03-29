@@ -1,0 +1,667 @@
+==============================
+Job ID: 6639579
+Node: nid0646
+Started: Sun Mar 15 07:58:17 PM EDT 2026
+==============================
+CUDA available: True
+GPU: NVIDIA A100-SXM4-40GB
+
+>>> Training Plain-Old-CIFAR10-Attention
+Started: Sun Mar 15 07:58:54 PM EDT 2026
+Saved norm stats to norm_stats.npz — mean: [0.49134517 0.48224533 0.44673613], std: [0.24710919 0.24363959 0.26163718]
+Net_Attention(
+  (patchEmbedding): Linear(in_features=48, out_features=512, bias=True)
+  (embedDropout): Dropout(p=0.1, inplace=False)
+  (encoderBlocks): ModuleList(
+    (0-7): 8 x TransformerEncoderBlock(
+      (layerNorm1): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (attention): MultiheadAttention(
+        (out_proj): NonDynamicallyQuantizableLinear(in_features=512, out_features=512, bias=True)
+      )
+      (layerNorm2): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (feedForward): Sequential(
+        (0): Linear(in_features=512, out_features=1024, bias=True)
+        (1): GELU(approximate='none')
+        (2): Dropout(p=0.1, inplace=False)
+        (3): Linear(in_features=1024, out_features=512, bias=True)
+        (4): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (layerNorm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+  (classifier): Linear(in_features=512, out_features=10, bias=True)
+)
+epoch - 1 loss: 2.195 accuracy: 21.073 val_loss: 2.025 val_acc: 27.010
+epoch - 2 loss: 1.953 accuracy: 29.945 val_loss: 1.873 val_acc: 34.920
+epoch - 3 loss: 1.817 accuracy: 37.015 val_loss: 1.719 val_acc: 42.340
+epoch - 4 loss: 1.701 accuracy: 43.425 val_loss: 1.602 val_acc: 48.400
+epoch - 5 loss: 1.631 accuracy: 46.968 val_loss: 1.588 val_acc: 49.330
+epoch - 6 loss: 1.574 accuracy: 49.560 val_loss: 1.505 val_acc: 53.570
+epoch - 7 loss: 1.530 accuracy: 52.343 val_loss: 1.462 val_acc: 55.490
+epoch - 8 loss: 1.502 accuracy: 53.580 val_loss: 1.484 val_acc: 54.800
+epoch - 9 loss: 1.480 accuracy: 54.340 val_loss: 1.416 val_acc: 57.400
+epoch - 10 loss: 1.445 accuracy: 56.115 val_loss: 1.425 val_acc: 57.640
+epoch - 11 loss: 1.434 accuracy: 57.015 val_loss: 1.366 val_acc: 59.990
+epoch - 12 loss: 1.413 accuracy: 57.820 val_loss: 1.386 val_acc: 59.250
+epoch - 13 loss: 1.407 accuracy: 57.833 val_loss: 1.399 val_acc: 57.520
+epoch - 14 loss: 1.385 accuracy: 59.267 val_loss: 1.346 val_acc: 60.940
+epoch - 15 loss: 1.366 accuracy: 59.860 val_loss: 1.327 val_acc: 61.910
+epoch - 16 loss: 1.357 accuracy: 60.685 val_loss: 1.320 val_acc: 63.030
+epoch - 17 loss: 1.348 accuracy: 61.165 val_loss: 1.294 val_acc: 63.830
+epoch - 18 loss: 1.334 accuracy: 61.508 val_loss: 1.296 val_acc: 63.840
+epoch - 19 loss: 1.336 accuracy: 61.562 val_loss: 1.312 val_acc: 62.610
+epoch - 20 loss: 1.314 accuracy: 62.498 val_loss: 1.280 val_acc: 64.730
+epoch - 21 loss: 1.310 accuracy: 62.780 val_loss: 1.261 val_acc: 65.040
+epoch - 22 loss: 1.299 accuracy: 63.328 val_loss: 1.263 val_acc: 65.070
+epoch - 23 loss: 1.289 accuracy: 63.935 val_loss: 1.247 val_acc: 65.360
+epoch - 24 loss: 1.288 accuracy: 64.000 val_loss: 1.284 val_acc: 64.260
+epoch - 25 loss: 1.271 accuracy: 64.495 val_loss: 1.231 val_acc: 66.610
+epoch - 26 loss: 1.262 accuracy: 64.817 val_loss: 1.238 val_acc: 66.130
+epoch - 27 loss: 1.257 accuracy: 65.282 val_loss: 1.220 val_acc: 66.740
+epoch - 28 loss: 1.260 accuracy: 65.138 val_loss: 1.249 val_acc: 65.720
+epoch - 29 loss: 1.237 accuracy: 65.892 val_loss: 1.244 val_acc: 65.450
+epoch - 30 loss: 1.246 accuracy: 65.915 val_loss: 1.234 val_acc: 66.450
+epoch - 31 loss: 1.234 accuracy: 66.410 val_loss: 1.232 val_acc: 66.720
+epoch - 32 loss: 1.230 accuracy: 66.655 val_loss: 1.220 val_acc: 67.170
+epoch - 33 loss: 1.219 accuracy: 66.912 val_loss: 1.240 val_acc: 66.180
+epoch - 34 loss: 1.214 accuracy: 67.172 val_loss: 1.182 val_acc: 68.520
+epoch - 35 loss: 1.197 accuracy: 67.793 val_loss: 1.171 val_acc: 69.510
+epoch - 36 loss: 1.203 accuracy: 67.580 val_loss: 1.186 val_acc: 68.690
+epoch - 37 loss: 1.192 accuracy: 68.145 val_loss: 1.178 val_acc: 68.920
+epoch - 38 loss: 1.195 accuracy: 68.095 val_loss: 1.256 val_acc: 65.450
+epoch - 39 loss: 1.180 accuracy: 68.828 val_loss: 1.166 val_acc: 69.530
+epoch - 40 loss: 1.172 accuracy: 69.162 val_loss: 1.156 val_acc: 70.180
+epoch - 41 loss: 1.163 accuracy: 69.653 val_loss: 1.172 val_acc: 69.210
+epoch - 42 loss: 1.166 accuracy: 69.297 val_loss: 1.166 val_acc: 69.450
+epoch - 43 loss: 1.157 accuracy: 69.832 val_loss: 1.161 val_acc: 69.690
+epoch - 44 loss: 1.142 accuracy: 70.657 val_loss: 1.167 val_acc: 69.790
+epoch - 45 loss: 1.143 accuracy: 70.312 val_loss: 1.149 val_acc: 70.000
+epoch - 46 loss: 1.135 accuracy: 70.972 val_loss: 1.141 val_acc: 70.910
+epoch - 47 loss: 1.123 accuracy: 71.580 val_loss: 1.151 val_acc: 70.820
+epoch - 48 loss: 1.117 accuracy: 71.755 val_loss: 1.124 val_acc: 71.400
+epoch - 49 loss: 1.116 accuracy: 71.752 val_loss: 1.130 val_acc: 71.430
+epoch - 50 loss: 1.110 accuracy: 72.453 val_loss: 1.142 val_acc: 70.740
+epoch - 51 loss: 1.101 accuracy: 72.263 val_loss: 1.112 val_acc: 72.460
+epoch - 52 loss: 1.089 accuracy: 73.010 val_loss: 1.134 val_acc: 71.480
+epoch - 53 loss: 1.077 accuracy: 73.480 val_loss: 1.137 val_acc: 71.170
+epoch - 54 loss: 1.078 accuracy: 73.470 val_loss: 1.144 val_acc: 71.010
+epoch - 55 loss: 1.078 accuracy: 73.595 val_loss: 1.113 val_acc: 72.230
+epoch - 56 loss: 1.065 accuracy: 74.460 val_loss: 1.109 val_acc: 72.320
+epoch - 57 loss: 1.058 accuracy: 74.445 val_loss: 1.095 val_acc: 73.400
+epoch - 58 loss: 1.048 accuracy: 74.733 val_loss: 1.138 val_acc: 71.010
+epoch - 59 loss: 1.038 accuracy: 75.498 val_loss: 1.113 val_acc: 72.070
+epoch - 60 loss: 1.032 accuracy: 75.740 val_loss: 1.091 val_acc: 73.500
+epoch - 61 loss: 1.019 accuracy: 76.520 val_loss: 1.087 val_acc: 73.580
+epoch - 62 loss: 1.018 accuracy: 76.295 val_loss: 1.091 val_acc: 73.490
+epoch - 63 loss: 1.013 accuracy: 76.422 val_loss: 1.091 val_acc: 73.430
+epoch - 64 loss: 1.004 accuracy: 76.615 val_loss: 1.094 val_acc: 73.650
+epoch - 65 loss: 0.989 accuracy: 77.567 val_loss: 1.093 val_acc: 73.700
+epoch - 66 loss: 0.978 accuracy: 78.190 val_loss: 1.103 val_acc: 73.420
+epoch - 67 loss: 0.976 accuracy: 78.267 val_loss: 1.077 val_acc: 74.450
+epoch - 68 loss: 0.966 accuracy: 78.718 val_loss: 1.088 val_acc: 73.960
+epoch - 69 loss: 0.965 accuracy: 78.800 val_loss: 1.076 val_acc: 74.580
+epoch - 70 loss: 0.950 accuracy: 79.450 val_loss: 1.065 val_acc: 74.700
+epoch - 71 loss: 0.942 accuracy: 79.603 val_loss: 1.105 val_acc: 73.540
+epoch - 72 loss: 0.940 accuracy: 80.075 val_loss: 1.102 val_acc: 73.720
+epoch - 73 loss: 0.934 accuracy: 80.093 val_loss: 1.069 val_acc: 74.760
+epoch - 74 loss: 0.925 accuracy: 80.412 val_loss: 1.099 val_acc: 73.830
+epoch - 75 loss: 0.917 accuracy: 80.608 val_loss: 1.079 val_acc: 74.510
+epoch - 76 loss: 0.905 accuracy: 81.425 val_loss: 1.100 val_acc: 74.410
+epoch - 77 loss: 0.907 accuracy: 81.573 val_loss: 1.061 val_acc: 75.720
+epoch - 78 loss: 0.888 accuracy: 82.255 val_loss: 1.081 val_acc: 74.700
+epoch - 79 loss: 0.881 accuracy: 82.545 val_loss: 1.079 val_acc: 75.460
+epoch - 80 loss: 0.880 accuracy: 82.537 val_loss: 1.061 val_acc: 76.010
+epoch - 81 loss: 0.862 accuracy: 83.562 val_loss: 1.087 val_acc: 74.940
+epoch - 82 loss: 0.859 accuracy: 83.597 val_loss: 1.076 val_acc: 75.320
+epoch - 83 loss: 0.854 accuracy: 83.825 val_loss: 1.086 val_acc: 74.860
+epoch - 84 loss: 0.852 accuracy: 83.965 val_loss: 1.064 val_acc: 76.270
+epoch - 85 loss: 0.837 accuracy: 84.820 val_loss: 1.083 val_acc: 74.970
+epoch - 86 loss: 0.829 accuracy: 84.825 val_loss: 1.053 val_acc: 76.280
+epoch - 87 loss: 0.816 accuracy: 85.763 val_loss: 1.070 val_acc: 76.380
+epoch - 88 loss: 0.811 accuracy: 85.653 val_loss: 1.073 val_acc: 76.300
+epoch - 89 loss: 0.805 accuracy: 86.155 val_loss: 1.074 val_acc: 75.880
+epoch - 90 loss: 0.800 accuracy: 86.138 val_loss: 1.085 val_acc: 75.500
+epoch - 91 loss: 0.784 accuracy: 87.170 val_loss: 1.088 val_acc: 75.970
+epoch - 92 loss: 0.779 accuracy: 87.472 val_loss: 1.064 val_acc: 76.770
+epoch - 93 loss: 0.785 accuracy: 87.088 val_loss: 1.082 val_acc: 75.970
+epoch - 94 loss: 0.783 accuracy: 87.130 val_loss: 1.087 val_acc: 75.560
+epoch - 95 loss: 0.715 accuracy: 90.377 val_loss: 1.066 val_acc: 77.320
+epoch - 96 loss: 0.684 accuracy: 91.805 val_loss: 1.067 val_acc: 77.030
+epoch - 97 loss: 0.673 accuracy: 92.275 val_loss: 1.064 val_acc: 77.650
+epoch - 98 loss: 0.666 accuracy: 92.688 val_loss: 1.066 val_acc: 77.610
+epoch - 99 loss: 0.662 accuracy: 92.653 val_loss: 1.073 val_acc: 77.680
+epoch - 100 loss: 0.662 accuracy: 92.795 val_loss: 1.082 val_acc: 77.660
+epoch - 101 loss: 0.650 accuracy: 93.403 val_loss: 1.074 val_acc: 78.040
+Early stopping at epoch 101
+Finished training
+Test loss: 1.061 accuracy: 75.940
+Patch shuffle test loss for patch-size 16: 1.774 accuracy: 49.020
+Patch shuffle test loss for patch-size 8: 1.827 accuracy: 46.560
+Finished: Sun Mar 15 08:40:08 PM EDT 2026
+
+>>> Training D-shuffletruffle-Attention
+Started: Sun Mar 15 08:40:08 PM EDT 2026
+Net_D_shuffletruffle_Attention(
+  (patchEmbedding): Linear(in_features=768, out_features=768, bias=True)
+  (embedDropout): Dropout(p=0.1, inplace=False)
+  (encoderBlocks): ModuleList(
+    (0-9): 10 x TransformerEncoderBlock(
+      (layerNorm1): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+      (attention): MultiheadAttention(
+        (out_proj): NonDynamicallyQuantizableLinear(in_features=768, out_features=768, bias=True)
+      )
+      (layerNorm2): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+      (feedForward): Sequential(
+        (0): Linear(in_features=768, out_features=2048, bias=True)
+        (1): GELU(approximate='none')
+        (2): Dropout(p=0.1, inplace=False)
+        (3): Linear(in_features=2048, out_features=768, bias=True)
+        (4): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (layerNorm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+  (classifier): Linear(in_features=768, out_features=10, bias=True)
+)
+Building shuffled val loader for patch size 16...
+epoch - 1 loss: 2.311 accuracy: 16.727 val_loss: 2.189 val_acc: 20.220 shuffled_val_acc_16: 20.220
+epoch - 2 loss: 2.211 accuracy: 18.515 val_loss: 2.211 val_acc: 19.210 shuffled_val_acc_16: 19.210
+epoch - 3 loss: 2.188 accuracy: 19.045 val_loss: 2.176 val_acc: 20.370 shuffled_val_acc_16: 20.370
+epoch - 4 loss: 2.148 accuracy: 21.233 val_loss: 2.131 val_acc: 23.830 shuffled_val_acc_16: 23.830
+epoch - 5 loss: 2.123 accuracy: 22.707 val_loss: 2.126 val_acc: 23.030 shuffled_val_acc_16: 23.030
+epoch - 6 loss: 2.116 accuracy: 22.495 val_loss: 2.102 val_acc: 25.250 shuffled_val_acc_16: 25.250
+epoch - 7 loss: 2.082 accuracy: 24.735 val_loss: 2.064 val_acc: 27.110 shuffled_val_acc_16: 27.110
+epoch - 8 loss: 2.067 accuracy: 25.710 val_loss: 2.055 val_acc: 27.450 shuffled_val_acc_16: 27.450
+epoch - 9 loss: 2.051 accuracy: 26.297 val_loss: 2.074 val_acc: 26.850 shuffled_val_acc_16: 26.850
+epoch - 10 loss: 2.070 accuracy: 25.552 val_loss: 2.055 val_acc: 27.250 shuffled_val_acc_16: 27.250
+epoch - 11 loss: 2.026 accuracy: 27.707 val_loss: 2.040 val_acc: 27.020 shuffled_val_acc_16: 27.020
+epoch - 12 loss: 1.996 accuracy: 29.157 val_loss: 1.980 val_acc: 30.510 shuffled_val_acc_16: 30.510
+epoch - 13 loss: 1.960 accuracy: 31.492 val_loss: 1.944 val_acc: 32.780 shuffled_val_acc_16: 32.780
+epoch - 14 loss: 1.939 accuracy: 32.388 val_loss: 1.944 val_acc: 32.490 shuffled_val_acc_16: 32.490
+epoch - 15 loss: 1.915 accuracy: 33.078 val_loss: 1.963 val_acc: 32.160 shuffled_val_acc_16: 32.160
+epoch - 16 loss: 1.901 accuracy: 34.355 val_loss: 1.932 val_acc: 34.120 shuffled_val_acc_16: 34.120
+epoch - 17 loss: 1.885 accuracy: 35.633 val_loss: 1.936 val_acc: 34.490 shuffled_val_acc_16: 34.490
+epoch - 18 loss: 1.865 accuracy: 36.135 val_loss: 1.918 val_acc: 33.930 shuffled_val_acc_16: 33.930
+epoch - 19 loss: 1.851 accuracy: 36.667 val_loss: 1.883 val_acc: 36.120 shuffled_val_acc_16: 36.120
+epoch - 20 loss: 1.840 accuracy: 37.388 val_loss: 1.875 val_acc: 36.550 shuffled_val_acc_16: 36.550
+epoch - 21 loss: 1.838 accuracy: 37.485 val_loss: 1.880 val_acc: 36.600 shuffled_val_acc_16: 36.600
+epoch - 22 loss: 1.822 accuracy: 38.395 val_loss: 1.893 val_acc: 35.980 shuffled_val_acc_16: 35.980
+epoch - 23 loss: 1.814 accuracy: 38.648 val_loss: 1.880 val_acc: 37.080 shuffled_val_acc_16: 37.080
+epoch - 24 loss: 1.811 accuracy: 39.175 val_loss: 1.842 val_acc: 37.960 shuffled_val_acc_16: 37.960
+epoch - 25 loss: 1.800 accuracy: 39.693 val_loss: 1.863 val_acc: 36.990 shuffled_val_acc_16: 36.990
+epoch - 26 loss: 1.802 accuracy: 39.523 val_loss: 1.842 val_acc: 37.770 shuffled_val_acc_16: 37.770
+epoch - 27 loss: 1.787 accuracy: 40.120 val_loss: 1.864 val_acc: 37.330 shuffled_val_acc_16: 37.330
+epoch - 28 loss: 1.791 accuracy: 39.530 val_loss: 1.835 val_acc: 37.910 shuffled_val_acc_16: 37.910
+epoch - 29 loss: 1.772 accuracy: 40.517 val_loss: 1.814 val_acc: 39.610 shuffled_val_acc_16: 39.610
+epoch - 30 loss: 1.773 accuracy: 40.715 val_loss: 1.818 val_acc: 39.100 shuffled_val_acc_16: 39.100
+epoch - 31 loss: 1.781 accuracy: 40.343 val_loss: 1.837 val_acc: 38.710 shuffled_val_acc_16: 38.710
+epoch - 32 loss: 1.779 accuracy: 39.992 val_loss: 1.819 val_acc: 39.200 shuffled_val_acc_16: 39.200
+epoch - 33 loss: 1.794 accuracy: 39.718 val_loss: 1.842 val_acc: 37.860 shuffled_val_acc_16: 37.860
+epoch - 34 loss: 1.783 accuracy: 40.178 val_loss: 1.857 val_acc: 37.630 shuffled_val_acc_16: 37.630
+epoch - 35 loss: 1.799 accuracy: 39.032 val_loss: 1.830 val_acc: 39.090 shuffled_val_acc_16: 39.090
+epoch - 36 loss: 1.806 accuracy: 38.845 val_loss: 1.842 val_acc: 38.130 shuffled_val_acc_16: 38.130
+epoch - 37 loss: 1.808 accuracy: 39.062 val_loss: 1.832 val_acc: 38.330 shuffled_val_acc_16: 38.330
+epoch - 38 loss: 1.767 accuracy: 40.620 val_loss: 1.819 val_acc: 39.910 shuffled_val_acc_16: 39.910
+epoch - 39 loss: 1.730 accuracy: 42.655 val_loss: 1.794 val_acc: 40.970 shuffled_val_acc_16: 40.970
+epoch - 40 loss: 1.734 accuracy: 42.585 val_loss: 1.801 val_acc: 40.370 shuffled_val_acc_16: 40.370
+epoch - 41 loss: 1.731 accuracy: 43.028 val_loss: 1.784 val_acc: 40.720 shuffled_val_acc_16: 40.720
+epoch - 42 loss: 1.713 accuracy: 43.873 val_loss: 1.774 val_acc: 41.430 shuffled_val_acc_16: 41.430
+epoch - 43 loss: 1.708 accuracy: 43.998 val_loss: 1.778 val_acc: 41.490 shuffled_val_acc_16: 41.490
+epoch - 44 loss: 1.711 accuracy: 43.875 val_loss: 1.771 val_acc: 41.130 shuffled_val_acc_16: 41.130
+epoch - 45 loss: 1.703 accuracy: 44.025 val_loss: 1.770 val_acc: 41.800 shuffled_val_acc_16: 41.800
+epoch - 46 loss: 1.691 accuracy: 44.792 val_loss: 1.759 val_acc: 41.520 shuffled_val_acc_16: 41.520
+epoch - 47 loss: 1.688 accuracy: 45.195 val_loss: 1.759 val_acc: 41.790 shuffled_val_acc_16: 41.790
+epoch - 48 loss: 1.687 accuracy: 44.835 val_loss: 1.743 val_acc: 42.760 shuffled_val_acc_16: 42.760
+epoch - 49 loss: 1.684 accuracy: 45.197 val_loss: 1.753 val_acc: 42.560 shuffled_val_acc_16: 42.560
+epoch - 50 loss: 1.680 accuracy: 45.523 val_loss: 1.753 val_acc: 42.280 shuffled_val_acc_16: 42.280
+epoch - 51 loss: 1.674 accuracy: 45.545 val_loss: 1.752 val_acc: 42.540 shuffled_val_acc_16: 42.540
+epoch - 52 loss: 1.669 accuracy: 45.477 val_loss: 1.756 val_acc: 42.480 shuffled_val_acc_16: 42.480
+epoch - 53 loss: 1.678 accuracy: 45.112 val_loss: 1.786 val_acc: 41.610 shuffled_val_acc_16: 41.610
+epoch - 54 loss: 1.688 accuracy: 45.040 val_loss: 1.759 val_acc: 42.540 shuffled_val_acc_16: 42.540
+epoch - 55 loss: 1.663 accuracy: 46.053 val_loss: 1.760 val_acc: 41.720 shuffled_val_acc_16: 41.720
+epoch - 56 loss: 1.663 accuracy: 46.170 val_loss: 1.755 val_acc: 42.370 shuffled_val_acc_16: 42.370
+epoch - 57 loss: 1.655 accuracy: 46.413 val_loss: 1.732 val_acc: 44.380 shuffled_val_acc_16: 44.380
+epoch - 58 loss: 1.642 accuracy: 47.010 val_loss: 1.728 val_acc: 43.730 shuffled_val_acc_16: 43.730
+epoch - 59 loss: 1.627 accuracy: 47.917 val_loss: 1.728 val_acc: 43.900 shuffled_val_acc_16: 43.900
+epoch - 60 loss: 1.623 accuracy: 48.138 val_loss: 1.728 val_acc: 43.710 shuffled_val_acc_16: 43.710
+epoch - 61 loss: 1.619 accuracy: 48.300 val_loss: 1.720 val_acc: 44.440 shuffled_val_acc_16: 44.440
+epoch - 62 loss: 1.617 accuracy: 48.487 val_loss: 1.712 val_acc: 44.310 shuffled_val_acc_16: 44.310
+epoch - 63 loss: 1.615 accuracy: 48.470 val_loss: 1.717 val_acc: 44.200 shuffled_val_acc_16: 44.200
+epoch - 64 loss: 1.613 accuracy: 48.222 val_loss: 1.713 val_acc: 44.910 shuffled_val_acc_16: 44.910
+epoch - 65 loss: 1.613 accuracy: 48.470 val_loss: 1.710 val_acc: 44.810 shuffled_val_acc_16: 44.810
+epoch - 66 loss: 1.605 accuracy: 48.917 val_loss: 1.703 val_acc: 45.180 shuffled_val_acc_16: 45.180
+epoch - 67 loss: 1.594 accuracy: 49.453 val_loss: 1.713 val_acc: 44.490 shuffled_val_acc_16: 44.490
+epoch - 68 loss: 1.600 accuracy: 49.288 val_loss: 1.699 val_acc: 45.220 shuffled_val_acc_16: 45.220
+epoch - 69 loss: 1.596 accuracy: 49.310 val_loss: 1.699 val_acc: 45.230 shuffled_val_acc_16: 45.230
+epoch - 70 loss: 1.594 accuracy: 49.593 val_loss: 1.700 val_acc: 45.190 shuffled_val_acc_16: 45.190
+epoch - 71 loss: 1.597 accuracy: 49.315 val_loss: 1.698 val_acc: 45.290 shuffled_val_acc_16: 45.290
+epoch - 72 loss: 1.590 accuracy: 49.502 val_loss: 1.698 val_acc: 45.380 shuffled_val_acc_16: 45.380
+epoch - 73 loss: 1.588 accuracy: 49.535 val_loss: 1.706 val_acc: 45.440 shuffled_val_acc_16: 45.440
+epoch - 74 loss: 1.589 accuracy: 49.810 val_loss: 1.704 val_acc: 45.200 shuffled_val_acc_16: 45.200
+epoch - 75 loss: 1.584 accuracy: 49.972 val_loss: 1.692 val_acc: 45.800 shuffled_val_acc_16: 45.800
+epoch - 76 loss: 1.583 accuracy: 50.297 val_loss: 1.685 val_acc: 46.040 shuffled_val_acc_16: 46.040
+epoch - 77 loss: 1.582 accuracy: 50.002 val_loss: 1.694 val_acc: 45.600 shuffled_val_acc_16: 45.600
+epoch - 78 loss: 1.579 accuracy: 50.325 val_loss: 1.682 val_acc: 46.110 shuffled_val_acc_16: 46.110
+epoch - 79 loss: 1.569 accuracy: 50.852 val_loss: 1.686 val_acc: 45.460 shuffled_val_acc_16: 45.460
+epoch - 80 loss: 1.566 accuracy: 51.062 val_loss: 1.686 val_acc: 45.720 shuffled_val_acc_16: 45.720
+epoch - 81 loss: 1.562 accuracy: 50.850 val_loss: 1.691 val_acc: 45.940 shuffled_val_acc_16: 45.940
+epoch - 82 loss: 1.563 accuracy: 50.992 val_loss: 1.684 val_acc: 46.390 shuffled_val_acc_16: 46.390
+epoch - 83 loss: 1.556 accuracy: 51.455 val_loss: 1.698 val_acc: 45.310 shuffled_val_acc_16: 45.310
+epoch - 84 loss: 1.556 accuracy: 51.320 val_loss: 1.694 val_acc: 45.830 shuffled_val_acc_16: 45.830
+epoch - 85 loss: 1.558 accuracy: 51.373 val_loss: 1.671 val_acc: 46.730 shuffled_val_acc_16: 46.730
+epoch - 86 loss: 1.551 accuracy: 51.815 val_loss: 1.684 val_acc: 46.060 shuffled_val_acc_16: 46.060
+epoch - 87 loss: 1.551 accuracy: 51.428 val_loss: 1.680 val_acc: 46.320 shuffled_val_acc_16: 46.320
+epoch - 88 loss: 1.546 accuracy: 51.748 val_loss: 1.686 val_acc: 45.970 shuffled_val_acc_16: 45.970
+epoch - 89 loss: 1.549 accuracy: 51.850 val_loss: 1.676 val_acc: 46.670 shuffled_val_acc_16: 46.670
+epoch - 90 loss: 1.544 accuracy: 51.943 val_loss: 1.668 val_acc: 47.130 shuffled_val_acc_16: 47.130
+epoch - 91 loss: 1.543 accuracy: 51.903 val_loss: 1.680 val_acc: 46.070 shuffled_val_acc_16: 46.070
+epoch - 92 loss: 1.537 accuracy: 52.282 val_loss: 1.673 val_acc: 46.920 shuffled_val_acc_16: 46.920
+epoch - 93 loss: 1.534 accuracy: 52.290 val_loss: 1.680 val_acc: 46.460 shuffled_val_acc_16: 46.460
+epoch - 94 loss: 1.533 accuracy: 52.498 val_loss: 1.669 val_acc: 47.160 shuffled_val_acc_16: 47.160
+epoch - 95 loss: 1.526 accuracy: 52.888 val_loss: 1.661 val_acc: 47.510 shuffled_val_acc_16: 47.510
+epoch - 96 loss: 1.527 accuracy: 52.697 val_loss: 1.670 val_acc: 47.180 shuffled_val_acc_16: 47.180
+epoch - 97 loss: 1.525 accuracy: 52.922 val_loss: 1.658 val_acc: 47.420 shuffled_val_acc_16: 47.420
+epoch - 98 loss: 1.517 accuracy: 53.260 val_loss: 1.658 val_acc: 47.330 shuffled_val_acc_16: 47.330
+epoch - 99 loss: 1.516 accuracy: 53.560 val_loss: 1.661 val_acc: 47.450 shuffled_val_acc_16: 47.450
+epoch - 100 loss: 1.518 accuracy: 53.040 val_loss: 1.658 val_acc: 47.590 shuffled_val_acc_16: 47.590
+epoch - 101 loss: 1.516 accuracy: 53.278 val_loss: 1.652 val_acc: 47.610 shuffled_val_acc_16: 47.610
+epoch - 102 loss: 1.513 accuracy: 53.657 val_loss: 1.649 val_acc: 47.770 shuffled_val_acc_16: 47.770
+epoch - 103 loss: 1.509 accuracy: 53.710 val_loss: 1.659 val_acc: 47.770 shuffled_val_acc_16: 47.770
+epoch - 104 loss: 1.509 accuracy: 53.653 val_loss: 1.655 val_acc: 48.150 shuffled_val_acc_16: 48.150
+epoch - 105 loss: 1.504 accuracy: 54.197 val_loss: 1.662 val_acc: 47.290 shuffled_val_acc_16: 47.290
+epoch - 106 loss: 1.503 accuracy: 53.635 val_loss: 1.653 val_acc: 48.180 shuffled_val_acc_16: 48.180
+epoch - 107 loss: 1.498 accuracy: 54.060 val_loss: 1.647 val_acc: 48.530 shuffled_val_acc_16: 48.530
+epoch - 108 loss: 1.496 accuracy: 54.258 val_loss: 1.656 val_acc: 47.690 shuffled_val_acc_16: 47.690
+epoch - 109 loss: 1.502 accuracy: 54.288 val_loss: 1.652 val_acc: 48.090 shuffled_val_acc_16: 48.090
+epoch - 110 loss: 1.493 accuracy: 54.140 val_loss: 1.664 val_acc: 47.740 shuffled_val_acc_16: 47.740
+epoch - 111 loss: 1.491 accuracy: 54.345 val_loss: 1.641 val_acc: 48.190 shuffled_val_acc_16: 48.190
+epoch - 112 loss: 1.492 accuracy: 54.343 val_loss: 1.651 val_acc: 48.080 shuffled_val_acc_16: 48.080
+epoch - 113 loss: 1.487 accuracy: 54.510 val_loss: 1.640 val_acc: 48.830 shuffled_val_acc_16: 48.830
+epoch - 114 loss: 1.485 accuracy: 54.938 val_loss: 1.642 val_acc: 48.370 shuffled_val_acc_16: 48.370
+epoch - 115 loss: 1.480 accuracy: 55.020 val_loss: 1.633 val_acc: 48.780 shuffled_val_acc_16: 48.780
+epoch - 116 loss: 1.475 accuracy: 55.333 val_loss: 1.640 val_acc: 48.540 shuffled_val_acc_16: 48.540
+epoch - 117 loss: 1.475 accuracy: 55.225 val_loss: 1.647 val_acc: 48.400 shuffled_val_acc_16: 48.400
+epoch - 118 loss: 1.474 accuracy: 55.250 val_loss: 1.640 val_acc: 49.000 shuffled_val_acc_16: 49.000
+epoch - 119 loss: 1.471 accuracy: 55.260 val_loss: 1.651 val_acc: 48.120 shuffled_val_acc_16: 48.120
+epoch - 120 loss: 1.472 accuracy: 55.312 val_loss: 1.634 val_acc: 49.120 shuffled_val_acc_16: 49.120
+epoch - 121 loss: 1.469 accuracy: 55.715 val_loss: 1.631 val_acc: 49.070 shuffled_val_acc_16: 49.070
+epoch - 122 loss: 1.464 accuracy: 55.837 val_loss: 1.640 val_acc: 48.450 shuffled_val_acc_16: 48.450
+epoch - 123 loss: 1.463 accuracy: 55.725 val_loss: 1.650 val_acc: 48.620 shuffled_val_acc_16: 48.620
+epoch - 124 loss: 1.460 accuracy: 55.925 val_loss: 1.641 val_acc: 49.540 shuffled_val_acc_16: 49.540
+epoch - 125 loss: 1.453 accuracy: 56.273 val_loss: 1.648 val_acc: 49.220 shuffled_val_acc_16: 49.220
+epoch - 126 loss: 1.453 accuracy: 56.210 val_loss: 1.647 val_acc: 49.010 shuffled_val_acc_16: 49.010
+epoch - 127 loss: 1.452 accuracy: 56.400 val_loss: 1.626 val_acc: 49.330 shuffled_val_acc_16: 49.330
+epoch - 128 loss: 1.456 accuracy: 56.133 val_loss: 1.622 val_acc: 49.680 shuffled_val_acc_16: 49.680
+epoch - 129 loss: 1.447 accuracy: 56.578 val_loss: 1.633 val_acc: 49.080 shuffled_val_acc_16: 49.080
+epoch - 130 loss: 1.448 accuracy: 56.595 val_loss: 1.630 val_acc: 49.150 shuffled_val_acc_16: 49.150
+epoch - 131 loss: 1.441 accuracy: 56.877 val_loss: 1.634 val_acc: 49.370 shuffled_val_acc_16: 49.370
+epoch - 132 loss: 1.440 accuracy: 56.825 val_loss: 1.619 val_acc: 49.580 shuffled_val_acc_16: 49.580
+epoch - 133 loss: 1.433 accuracy: 57.170 val_loss: 1.635 val_acc: 49.780 shuffled_val_acc_16: 49.780
+epoch - 134 loss: 1.437 accuracy: 57.337 val_loss: 1.623 val_acc: 49.750 shuffled_val_acc_16: 49.750
+epoch - 135 loss: 1.429 accuracy: 57.477 val_loss: 1.626 val_acc: 49.290 shuffled_val_acc_16: 49.290
+epoch - 136 loss: 1.427 accuracy: 57.528 val_loss: 1.627 val_acc: 49.470 shuffled_val_acc_16: 49.470
+epoch - 137 loss: 1.414 accuracy: 58.270 val_loss: 1.627 val_acc: 50.370 shuffled_val_acc_16: 50.370
+epoch - 138 loss: 1.422 accuracy: 57.708 val_loss: 1.609 val_acc: 50.410 shuffled_val_acc_16: 50.410
+epoch - 139 loss: 1.418 accuracy: 57.778 val_loss: 1.613 val_acc: 49.770 shuffled_val_acc_16: 49.770
+epoch - 140 loss: 1.408 accuracy: 58.350 val_loss: 1.628 val_acc: 49.980 shuffled_val_acc_16: 49.980
+epoch - 141 loss: 1.418 accuracy: 58.123 val_loss: 1.613 val_acc: 50.420 shuffled_val_acc_16: 50.420
+epoch - 142 loss: 1.408 accuracy: 58.282 val_loss: 1.607 val_acc: 50.730 shuffled_val_acc_16: 50.730
+epoch - 143 loss: 1.403 accuracy: 58.453 val_loss: 1.614 val_acc: 50.240 shuffled_val_acc_16: 50.240
+epoch - 144 loss: 1.404 accuracy: 58.672 val_loss: 1.620 val_acc: 50.140 shuffled_val_acc_16: 50.140
+epoch - 145 loss: 1.404 accuracy: 58.560 val_loss: 1.614 val_acc: 50.030 shuffled_val_acc_16: 50.030
+epoch - 146 loss: 1.405 accuracy: 58.480 val_loss: 1.607 val_acc: 50.820 shuffled_val_acc_16: 50.820
+epoch - 147 loss: 1.409 accuracy: 58.375 val_loss: 1.619 val_acc: 50.090 shuffled_val_acc_16: 50.090
+epoch - 148 loss: 1.400 accuracy: 58.693 val_loss: 1.607 val_acc: 51.330 shuffled_val_acc_16: 51.330
+epoch - 149 loss: 1.390 accuracy: 59.355 val_loss: 1.598 val_acc: 50.680 shuffled_val_acc_16: 50.680
+epoch - 150 loss: 1.389 accuracy: 59.215 val_loss: 1.604 val_acc: 50.690 shuffled_val_acc_16: 50.690
+epoch - 151 loss: 1.383 accuracy: 59.665 val_loss: 1.602 val_acc: 50.820 shuffled_val_acc_16: 50.820
+epoch - 152 loss: 1.389 accuracy: 59.288 val_loss: 1.606 val_acc: 51.250 shuffled_val_acc_16: 51.250
+epoch - 153 loss: 1.381 accuracy: 59.487 val_loss: 1.602 val_acc: 51.490 shuffled_val_acc_16: 51.490
+epoch - 154 loss: 1.375 accuracy: 59.815 val_loss: 1.590 val_acc: 51.840 shuffled_val_acc_16: 51.840
+epoch - 155 loss: 1.372 accuracy: 60.215 val_loss: 1.606 val_acc: 51.610 shuffled_val_acc_16: 51.610
+epoch - 156 loss: 1.368 accuracy: 60.417 val_loss: 1.592 val_acc: 52.090 shuffled_val_acc_16: 52.090
+epoch - 157 loss: 1.369 accuracy: 60.230 val_loss: 1.596 val_acc: 51.420 shuffled_val_acc_16: 51.420
+epoch - 158 loss: 1.360 accuracy: 60.958 val_loss: 1.602 val_acc: 51.680 shuffled_val_acc_16: 51.680
+epoch - 159 loss: 1.360 accuracy: 60.760 val_loss: 1.600 val_acc: 51.290 shuffled_val_acc_16: 51.290
+epoch - 160 loss: 1.357 accuracy: 60.708 val_loss: 1.593 val_acc: 51.350 shuffled_val_acc_16: 51.350
+epoch - 161 loss: 1.358 accuracy: 60.928 val_loss: 1.603 val_acc: 51.160 shuffled_val_acc_16: 51.160
+epoch - 162 loss: 1.357 accuracy: 60.745 val_loss: 1.591 val_acc: 51.560 shuffled_val_acc_16: 51.560
+epoch - 163 loss: 1.344 accuracy: 61.528 val_loss: 1.596 val_acc: 52.130 shuffled_val_acc_16: 52.130
+epoch - 164 loss: 1.345 accuracy: 61.307 val_loss: 1.603 val_acc: 51.690 shuffled_val_acc_16: 51.690
+epoch - 165 loss: 1.345 accuracy: 61.350 val_loss: 1.607 val_acc: 51.680 shuffled_val_acc_16: 51.680
+epoch - 166 loss: 1.342 accuracy: 61.410 val_loss: 1.593 val_acc: 51.490 shuffled_val_acc_16: 51.490
+epoch - 167 loss: 1.339 accuracy: 61.825 val_loss: 1.586 val_acc: 52.820 shuffled_val_acc_16: 52.820
+epoch - 168 loss: 1.332 accuracy: 62.197 val_loss: 1.591 val_acc: 52.180 shuffled_val_acc_16: 52.180
+epoch - 169 loss: 1.324 accuracy: 62.547 val_loss: 1.580 val_acc: 52.530 shuffled_val_acc_16: 52.530
+epoch - 170 loss: 1.326 accuracy: 62.242 val_loss: 1.594 val_acc: 52.150 shuffled_val_acc_16: 52.150
+epoch - 171 loss: 1.325 accuracy: 62.258 val_loss: 1.576 val_acc: 52.700 shuffled_val_acc_16: 52.700
+epoch - 172 loss: 1.324 accuracy: 62.483 val_loss: 1.583 val_acc: 52.010 shuffled_val_acc_16: 52.010
+epoch - 173 loss: 1.316 accuracy: 62.900 val_loss: 1.585 val_acc: 52.660 shuffled_val_acc_16: 52.660
+epoch - 174 loss: 1.315 accuracy: 62.877 val_loss: 1.573 val_acc: 53.200 shuffled_val_acc_16: 53.200
+epoch - 175 loss: 1.310 accuracy: 63.242 val_loss: 1.577 val_acc: 53.140 shuffled_val_acc_16: 53.140
+epoch - 176 loss: 1.308 accuracy: 63.115 val_loss: 1.577 val_acc: 52.760 shuffled_val_acc_16: 52.760
+epoch - 177 loss: 1.297 accuracy: 63.532 val_loss: 1.586 val_acc: 52.570 shuffled_val_acc_16: 52.570
+epoch - 178 loss: 1.297 accuracy: 63.928 val_loss: 1.574 val_acc: 52.890 shuffled_val_acc_16: 52.890
+epoch - 179 loss: 1.295 accuracy: 63.722 val_loss: 1.589 val_acc: 53.010 shuffled_val_acc_16: 53.010
+epoch - 180 loss: 1.290 accuracy: 63.945 val_loss: 1.586 val_acc: 53.120 shuffled_val_acc_16: 53.120
+epoch - 181 loss: 1.286 accuracy: 64.213 val_loss: 1.579 val_acc: 53.580 shuffled_val_acc_16: 53.580
+epoch - 182 loss: 1.281 accuracy: 64.362 val_loss: 1.582 val_acc: 53.450 shuffled_val_acc_16: 53.450
+epoch - 183 loss: 1.309 accuracy: 62.860 val_loss: 1.591 val_acc: 52.870 shuffled_val_acc_16: 52.870
+epoch - 184 loss: 1.285 accuracy: 64.177 val_loss: 1.580 val_acc: 52.950 shuffled_val_acc_16: 52.950
+epoch - 185 loss: 1.277 accuracy: 64.703 val_loss: 1.586 val_acc: 53.130 shuffled_val_acc_16: 53.130
+epoch - 186 loss: 1.265 accuracy: 65.180 val_loss: 1.584 val_acc: 53.540 shuffled_val_acc_16: 53.540
+epoch - 187 loss: 1.272 accuracy: 64.668 val_loss: 1.583 val_acc: 53.610 shuffled_val_acc_16: 53.610
+epoch - 188 loss: 1.264 accuracy: 65.120 val_loss: 1.585 val_acc: 53.210 shuffled_val_acc_16: 53.210
+epoch - 189 loss: 1.261 accuracy: 65.470 val_loss: 1.599 val_acc: 52.510 shuffled_val_acc_16: 52.510
+epoch - 190 loss: 1.258 accuracy: 65.688 val_loss: 1.586 val_acc: 53.460 shuffled_val_acc_16: 53.460
+epoch - 191 loss: 1.259 accuracy: 65.350 val_loss: 1.598 val_acc: 53.140 shuffled_val_acc_16: 53.140
+epoch - 192 loss: 1.250 accuracy: 65.895 val_loss: 1.592 val_acc: 53.180 shuffled_val_acc_16: 53.180
+epoch - 193 loss: 1.242 accuracy: 66.237 val_loss: 1.582 val_acc: 53.730 shuffled_val_acc_16: 53.730
+epoch - 194 loss: 1.244 accuracy: 66.255 val_loss: 1.583 val_acc: 54.130 shuffled_val_acc_16: 54.130
+epoch - 195 loss: 1.242 accuracy: 66.680 val_loss: 1.587 val_acc: 53.910 shuffled_val_acc_16: 53.910
+epoch - 196 loss: 1.234 accuracy: 66.725 val_loss: 1.589 val_acc: 53.990 shuffled_val_acc_16: 53.990
+epoch - 197 loss: 1.229 accuracy: 67.040 val_loss: 1.586 val_acc: 54.130 shuffled_val_acc_16: 54.130
+epoch - 198 loss: 1.229 accuracy: 66.860 val_loss: 1.590 val_acc: 53.770 shuffled_val_acc_16: 53.770
+epoch - 199 loss: 1.229 accuracy: 67.135 val_loss: 1.585 val_acc: 54.420 shuffled_val_acc_16: 54.420
+epoch - 200 loss: 1.222 accuracy: 67.293 val_loss: 1.599 val_acc: 53.880 shuffled_val_acc_16: 53.880
+epoch - 201 loss: 1.215 accuracy: 67.782 val_loss: 1.590 val_acc: 53.870 shuffled_val_acc_16: 53.870
+epoch - 202 loss: 1.207 accuracy: 68.062 val_loss: 1.590 val_acc: 53.790 shuffled_val_acc_16: 53.790
+epoch - 203 loss: 1.208 accuracy: 68.040 val_loss: 1.593 val_acc: 53.920 shuffled_val_acc_16: 53.920
+epoch - 204 loss: 1.206 accuracy: 68.088 val_loss: 1.580 val_acc: 54.600 shuffled_val_acc_16: 54.600
+epoch - 205 loss: 1.204 accuracy: 68.118 val_loss: 1.581 val_acc: 54.630 shuffled_val_acc_16: 54.630
+epoch - 206 loss: 1.194 accuracy: 68.728 val_loss: 1.603 val_acc: 53.590 shuffled_val_acc_16: 53.590
+epoch - 207 loss: 1.193 accuracy: 68.515 val_loss: 1.596 val_acc: 54.400 shuffled_val_acc_16: 54.400
+epoch - 208 loss: 1.187 accuracy: 69.160 val_loss: 1.589 val_acc: 54.310 shuffled_val_acc_16: 54.310
+epoch - 209 loss: 1.180 accuracy: 69.418 val_loss: 1.595 val_acc: 54.280 shuffled_val_acc_16: 54.280
+epoch - 210 loss: 1.183 accuracy: 69.320 val_loss: 1.583 val_acc: 54.380 shuffled_val_acc_16: 54.380
+epoch - 211 loss: 1.175 accuracy: 69.505 val_loss: 1.579 val_acc: 55.010 shuffled_val_acc_16: 55.010
+epoch - 212 loss: 1.169 accuracy: 69.683 val_loss: 1.599 val_acc: 54.470 shuffled_val_acc_16: 54.470
+epoch - 213 loss: 1.169 accuracy: 70.028 val_loss: 1.596 val_acc: 54.040 shuffled_val_acc_16: 54.040
+epoch - 214 loss: 1.170 accuracy: 69.843 val_loss: 1.593 val_acc: 54.610 shuffled_val_acc_16: 54.610
+epoch - 215 loss: 1.159 accuracy: 70.142 val_loss: 1.597 val_acc: 54.640 shuffled_val_acc_16: 54.640
+epoch - 216 loss: 1.154 accuracy: 70.733 val_loss: 1.604 val_acc: 54.420 shuffled_val_acc_16: 54.420
+epoch - 217 loss: 1.153 accuracy: 70.775 val_loss: 1.595 val_acc: 54.440 shuffled_val_acc_16: 54.440
+epoch - 218 loss: 1.148 accuracy: 70.950 val_loss: 1.599 val_acc: 54.770 shuffled_val_acc_16: 54.770
+epoch - 219 loss: 1.140 accuracy: 71.385 val_loss: 1.598 val_acc: 54.780 shuffled_val_acc_16: 54.780
+epoch - 220 loss: 1.114 accuracy: 72.707 val_loss: 1.598 val_acc: 55.200 shuffled_val_acc_16: 55.200
+epoch - 221 loss: 1.095 accuracy: 73.590 val_loss: 1.601 val_acc: 55.070 shuffled_val_acc_16: 55.070
+epoch - 222 loss: 1.091 accuracy: 73.642 val_loss: 1.601 val_acc: 55.200 shuffled_val_acc_16: 55.200
+epoch - 223 loss: 1.088 accuracy: 74.022 val_loss: 1.596 val_acc: 55.660 shuffled_val_acc_16: 55.660
+epoch - 224 loss: 1.091 accuracy: 73.690 val_loss: 1.600 val_acc: 55.460 shuffled_val_acc_16: 55.460
+epoch - 225 loss: 1.081 accuracy: 74.225 val_loss: 1.606 val_acc: 55.160 shuffled_val_acc_16: 55.160
+epoch - 226 loss: 1.075 accuracy: 74.630 val_loss: 1.596 val_acc: 55.800 shuffled_val_acc_16: 55.800
+epoch - 227 loss: 1.074 accuracy: 74.802 val_loss: 1.604 val_acc: 55.640 shuffled_val_acc_16: 55.640
+epoch - 228 loss: 1.071 accuracy: 74.860 val_loss: 1.615 val_acc: 55.200 shuffled_val_acc_16: 55.200
+epoch - 229 loss: 1.068 accuracy: 75.162 val_loss: 1.611 val_acc: 55.540 shuffled_val_acc_16: 55.540
+epoch - 230 loss: 1.066 accuracy: 75.093 val_loss: 1.601 val_acc: 55.880 shuffled_val_acc_16: 55.880
+epoch - 231 loss: 1.058 accuracy: 75.582 val_loss: 1.616 val_acc: 55.260 shuffled_val_acc_16: 55.260
+epoch - 232 loss: 1.056 accuracy: 75.567 val_loss: 1.608 val_acc: 55.460 shuffled_val_acc_16: 55.460
+epoch - 233 loss: 1.048 accuracy: 76.118 val_loss: 1.619 val_acc: 55.390 shuffled_val_acc_16: 55.390
+epoch - 234 loss: 1.049 accuracy: 76.013 val_loss: 1.623 val_acc: 55.580 shuffled_val_acc_16: 55.580
+epoch - 235 loss: 1.040 accuracy: 76.320 val_loss: 1.614 val_acc: 55.330 shuffled_val_acc_16: 55.330
+epoch - 236 loss: 1.041 accuracy: 76.300 val_loss: 1.620 val_acc: 54.860 shuffled_val_acc_16: 54.860
+epoch - 237 loss: 1.038 accuracy: 76.448 val_loss: 1.638 val_acc: 55.320 shuffled_val_acc_16: 55.320
+epoch - 238 loss: 1.036 accuracy: 76.507 val_loss: 1.626 val_acc: 55.540 shuffled_val_acc_16: 55.540
+epoch - 239 loss: 1.021 accuracy: 77.445 val_loss: 1.625 val_acc: 55.710 shuffled_val_acc_16: 55.710
+epoch - 240 loss: 1.015 accuracy: 77.713 val_loss: 1.621 val_acc: 55.750 shuffled_val_acc_16: 55.750
+epoch - 241 loss: 1.011 accuracy: 77.910 val_loss: 1.626 val_acc: 55.860 shuffled_val_acc_16: 55.860
+epoch - 242 loss: 1.009 accuracy: 78.142 val_loss: 1.629 val_acc: 55.350 shuffled_val_acc_16: 55.350
+epoch - 243 loss: 1.004 accuracy: 78.293 val_loss: 1.630 val_acc: 55.980 shuffled_val_acc_16: 55.980
+epoch - 244 loss: 1.007 accuracy: 78.035 val_loss: 1.627 val_acc: 55.840 shuffled_val_acc_16: 55.840
+epoch - 245 loss: 1.002 accuracy: 78.287 val_loss: 1.625 val_acc: 55.660 shuffled_val_acc_16: 55.660
+epoch - 246 loss: 1.000 accuracy: 78.590 val_loss: 1.632 val_acc: 55.490 shuffled_val_acc_16: 55.490
+epoch - 247 loss: 0.993 accuracy: 78.838 val_loss: 1.636 val_acc: 55.380 shuffled_val_acc_16: 55.380
+epoch - 248 loss: 0.996 accuracy: 78.847 val_loss: 1.632 val_acc: 55.350 shuffled_val_acc_16: 55.350
+epoch - 249 loss: 0.991 accuracy: 78.985 val_loss: 1.643 val_acc: 55.370 shuffled_val_acc_16: 55.370
+epoch - 250 loss: 0.990 accuracy: 79.088 val_loss: 1.641 val_acc: 55.540 shuffled_val_acc_16: 55.540
+epoch - 251 loss: 0.988 accuracy: 79.100 val_loss: 1.636 val_acc: 55.420 shuffled_val_acc_16: 55.420
+epoch - 252 loss: 0.977 accuracy: 79.660 val_loss: 1.637 val_acc: 55.450 shuffled_val_acc_16: 55.450
+epoch - 253 loss: 0.977 accuracy: 79.677 val_loss: 1.629 val_acc: 55.660 shuffled_val_acc_16: 55.660
+epoch - 254 loss: 0.974 accuracy: 79.765 val_loss: 1.634 val_acc: 55.730 shuffled_val_acc_16: 55.730
+epoch - 255 loss: 0.972 accuracy: 80.070 val_loss: 1.633 val_acc: 55.850 shuffled_val_acc_16: 55.850
+epoch - 256 loss: 0.968 accuracy: 80.228 val_loss: 1.640 val_acc: 55.650 shuffled_val_acc_16: 55.650
+epoch - 257 loss: 0.974 accuracy: 79.957 val_loss: 1.641 val_acc: 55.500 shuffled_val_acc_16: 55.500
+epoch - 258 loss: 0.968 accuracy: 80.100 val_loss: 1.635 val_acc: 55.580 shuffled_val_acc_16: 55.580
+Early stopping at epoch 258
+Finished training
+Test loss: 1.617 accuracy: 55.780
+Patch shuffle test loss for patch-size 16: 1.617 accuracy: 55.780
+Patch shuffle test loss for patch-size 8: 2.542 accuracy: 26.310
+Finished: Sun Mar 15 09:06:22 PM EDT 2026
+
+>>> Training N-shuffletruffle-Attention
+Started: Sun Mar 15 09:06:22 PM EDT 2026
+Net_N_shuffletruffle_Attention(
+  (patchEmbedding): Linear(in_features=192, out_features=512, bias=True)
+  (embedDropout): Dropout(p=0.1, inplace=False)
+  (encoderBlocks): ModuleList(
+    (0-7): 8 x TransformerEncoderBlock(
+      (layerNorm1): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (attention): MultiheadAttention(
+        (out_proj): NonDynamicallyQuantizableLinear(in_features=512, out_features=512, bias=True)
+      )
+      (layerNorm2): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (feedForward): Sequential(
+        (0): Linear(in_features=512, out_features=1024, bias=True)
+        (1): GELU(approximate='none')
+        (2): Dropout(p=0.1, inplace=False)
+        (3): Linear(in_features=1024, out_features=512, bias=True)
+        (4): Dropout(p=0.1, inplace=False)
+      )
+    )
+  )
+  (layerNorm): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+  (classifier): Linear(in_features=512, out_features=10, bias=True)
+)
+Building shuffled val loaders for patch sizes 8 and 16...
+epoch - 1 loss: 2.208 accuracy: 20.488 val_loss: 2.111 val_acc: 23.920 shuffled_val_acc_8: 23.920 shuffled_val_acc_16: 23.920
+epoch - 2 loss: 2.112 accuracy: 22.188 val_loss: 2.111 val_acc: 22.820 shuffled_val_acc_8: 22.820 shuffled_val_acc_16: 22.820
+epoch - 3 loss: 2.107 accuracy: 22.665 val_loss: 2.102 val_acc: 21.600 shuffled_val_acc_8: 21.600 shuffled_val_acc_16: 21.600
+epoch - 4 loss: 2.083 accuracy: 23.512 val_loss: 2.099 val_acc: 23.980 shuffled_val_acc_8: 23.980 shuffled_val_acc_16: 23.980
+epoch - 5 loss: 2.045 accuracy: 25.665 val_loss: 2.038 val_acc: 26.120 shuffled_val_acc_8: 26.120 shuffled_val_acc_16: 26.120
+epoch - 6 loss: 2.015 accuracy: 27.320 val_loss: 2.021 val_acc: 27.360 shuffled_val_acc_8: 27.360 shuffled_val_acc_16: 27.360
+epoch - 7 loss: 1.982 accuracy: 29.185 val_loss: 2.020 val_acc: 26.770 shuffled_val_acc_8: 26.770 shuffled_val_acc_16: 26.770
+epoch - 8 loss: 1.955 accuracy: 30.343 val_loss: 1.983 val_acc: 29.140 shuffled_val_acc_8: 29.140 shuffled_val_acc_16: 29.140
+epoch - 9 loss: 1.932 accuracy: 31.802 val_loss: 1.978 val_acc: 29.760 shuffled_val_acc_8: 29.760 shuffled_val_acc_16: 29.760
+epoch - 10 loss: 1.913 accuracy: 32.535 val_loss: 1.951 val_acc: 32.470 shuffled_val_acc_8: 32.470 shuffled_val_acc_16: 32.470
+epoch - 11 loss: 1.909 accuracy: 32.795 val_loss: 1.905 val_acc: 34.400 shuffled_val_acc_8: 34.400 shuffled_val_acc_16: 34.400
+epoch - 12 loss: 1.878 accuracy: 34.670 val_loss: 1.895 val_acc: 34.540 shuffled_val_acc_8: 34.540 shuffled_val_acc_16: 34.540
+epoch - 13 loss: 1.862 accuracy: 35.450 val_loss: 1.904 val_acc: 34.190 shuffled_val_acc_8: 34.190 shuffled_val_acc_16: 34.190
+epoch - 14 loss: 1.835 accuracy: 36.822 val_loss: 1.836 val_acc: 37.540 shuffled_val_acc_8: 37.540 shuffled_val_acc_16: 37.540
+epoch - 15 loss: 1.816 accuracy: 38.068 val_loss: 1.827 val_acc: 38.190 shuffled_val_acc_8: 38.190 shuffled_val_acc_16: 38.190
+epoch - 16 loss: 1.800 accuracy: 38.907 val_loss: 1.839 val_acc: 37.630 shuffled_val_acc_8: 37.630 shuffled_val_acc_16: 37.630
+epoch - 17 loss: 1.779 accuracy: 39.953 val_loss: 1.794 val_acc: 39.410 shuffled_val_acc_8: 39.410 shuffled_val_acc_16: 39.410
+epoch - 18 loss: 1.771 accuracy: 40.500 val_loss: 1.808 val_acc: 40.010 shuffled_val_acc_8: 40.010 shuffled_val_acc_16: 40.010
+epoch - 19 loss: 1.761 accuracy: 40.943 val_loss: 1.787 val_acc: 40.620 shuffled_val_acc_8: 40.620 shuffled_val_acc_16: 40.620
+epoch - 20 loss: 1.755 accuracy: 41.400 val_loss: 1.811 val_acc: 39.690 shuffled_val_acc_8: 39.690 shuffled_val_acc_16: 39.690
+epoch - 21 loss: 1.748 accuracy: 41.413 val_loss: 1.797 val_acc: 40.470 shuffled_val_acc_8: 40.470 shuffled_val_acc_16: 40.470
+epoch - 22 loss: 1.745 accuracy: 41.740 val_loss: 1.764 val_acc: 40.730 shuffled_val_acc_8: 40.730 shuffled_val_acc_16: 40.730
+epoch - 23 loss: 1.739 accuracy: 41.845 val_loss: 1.770 val_acc: 40.790 shuffled_val_acc_8: 40.790 shuffled_val_acc_16: 40.790
+epoch - 24 loss: 1.727 accuracy: 42.788 val_loss: 1.760 val_acc: 41.460 shuffled_val_acc_8: 41.460 shuffled_val_acc_16: 41.460
+epoch - 25 loss: 1.731 accuracy: 42.362 val_loss: 1.763 val_acc: 41.830 shuffled_val_acc_8: 41.830 shuffled_val_acc_16: 41.830
+epoch - 26 loss: 1.739 accuracy: 41.770 val_loss: 1.780 val_acc: 40.800 shuffled_val_acc_8: 40.800 shuffled_val_acc_16: 40.800
+epoch - 27 loss: 1.759 accuracy: 40.892 val_loss: 1.760 val_acc: 41.470 shuffled_val_acc_8: 41.470 shuffled_val_acc_16: 41.470
+epoch - 28 loss: 1.733 accuracy: 42.093 val_loss: 1.768 val_acc: 41.480 shuffled_val_acc_8: 41.480 shuffled_val_acc_16: 41.480
+epoch - 29 loss: 1.734 accuracy: 42.227 val_loss: 1.752 val_acc: 41.920 shuffled_val_acc_8: 41.920 shuffled_val_acc_16: 41.920
+epoch - 30 loss: 1.750 accuracy: 41.492 val_loss: 1.757 val_acc: 42.400 shuffled_val_acc_8: 42.400 shuffled_val_acc_16: 42.400
+epoch - 31 loss: 1.739 accuracy: 41.985 val_loss: 1.748 val_acc: 41.780 shuffled_val_acc_8: 41.780 shuffled_val_acc_16: 41.780
+epoch - 32 loss: 1.736 accuracy: 42.085 val_loss: 1.756 val_acc: 41.420 shuffled_val_acc_8: 41.420 shuffled_val_acc_16: 41.420
+epoch - 33 loss: 1.729 accuracy: 42.475 val_loss: 1.740 val_acc: 42.400 shuffled_val_acc_8: 42.400 shuffled_val_acc_16: 42.400
+epoch - 34 loss: 1.733 accuracy: 42.405 val_loss: 1.771 val_acc: 40.930 shuffled_val_acc_8: 40.930 shuffled_val_acc_16: 40.930
+epoch - 35 loss: 1.718 accuracy: 43.025 val_loss: 1.776 val_acc: 41.060 shuffled_val_acc_8: 41.060 shuffled_val_acc_16: 41.060
+epoch - 36 loss: 1.723 accuracy: 42.715 val_loss: 1.756 val_acc: 42.020 shuffled_val_acc_8: 42.020 shuffled_val_acc_16: 42.020
+epoch - 37 loss: 1.714 accuracy: 43.215 val_loss: 1.732 val_acc: 42.490 shuffled_val_acc_8: 42.490 shuffled_val_acc_16: 42.490
+epoch - 38 loss: 1.707 accuracy: 43.458 val_loss: 1.751 val_acc: 41.790 shuffled_val_acc_8: 41.790 shuffled_val_acc_16: 41.790
+epoch - 39 loss: 1.705 accuracy: 43.443 val_loss: 1.758 val_acc: 42.060 shuffled_val_acc_8: 42.060 shuffled_val_acc_16: 42.060
+epoch - 40 loss: 1.701 accuracy: 44.047 val_loss: 1.728 val_acc: 42.410 shuffled_val_acc_8: 42.410 shuffled_val_acc_16: 42.410
+epoch - 41 loss: 1.709 accuracy: 43.490 val_loss: 1.725 val_acc: 43.770 shuffled_val_acc_8: 43.770 shuffled_val_acc_16: 43.770
+epoch - 42 loss: 1.693 accuracy: 44.345 val_loss: 1.754 val_acc: 41.490 shuffled_val_acc_8: 41.490 shuffled_val_acc_16: 41.490
+epoch - 43 loss: 1.692 accuracy: 44.280 val_loss: 1.731 val_acc: 42.770 shuffled_val_acc_8: 42.770 shuffled_val_acc_16: 42.770
+epoch - 44 loss: 1.685 accuracy: 44.490 val_loss: 1.701 val_acc: 44.720 shuffled_val_acc_8: 44.720 shuffled_val_acc_16: 44.720
+epoch - 45 loss: 1.686 accuracy: 44.587 val_loss: 1.715 val_acc: 43.840 shuffled_val_acc_8: 43.840 shuffled_val_acc_16: 43.840
+epoch - 46 loss: 1.685 accuracy: 44.560 val_loss: 1.702 val_acc: 44.530 shuffled_val_acc_8: 44.530 shuffled_val_acc_16: 44.530
+epoch - 47 loss: 1.673 accuracy: 45.572 val_loss: 1.719 val_acc: 43.480 shuffled_val_acc_8: 43.480 shuffled_val_acc_16: 43.480
+epoch - 48 loss: 1.668 accuracy: 45.610 val_loss: 1.752 val_acc: 42.540 shuffled_val_acc_8: 42.540 shuffled_val_acc_16: 42.540
+epoch - 49 loss: 1.678 accuracy: 45.210 val_loss: 1.722 val_acc: 43.460 shuffled_val_acc_8: 43.460 shuffled_val_acc_16: 43.460
+epoch - 50 loss: 1.659 accuracy: 45.970 val_loss: 1.714 val_acc: 44.260 shuffled_val_acc_8: 44.260 shuffled_val_acc_16: 44.260
+epoch - 51 loss: 1.643 accuracy: 46.833 val_loss: 1.671 val_acc: 45.650 shuffled_val_acc_8: 45.650 shuffled_val_acc_16: 45.650
+epoch - 52 loss: 1.640 accuracy: 47.078 val_loss: 1.670 val_acc: 46.520 shuffled_val_acc_8: 46.520 shuffled_val_acc_16: 46.520
+epoch - 53 loss: 1.648 accuracy: 46.685 val_loss: 1.684 val_acc: 45.590 shuffled_val_acc_8: 45.590 shuffled_val_acc_16: 45.590
+epoch - 54 loss: 1.645 accuracy: 46.513 val_loss: 1.674 val_acc: 46.070 shuffled_val_acc_8: 46.070 shuffled_val_acc_16: 46.070
+epoch - 55 loss: 1.640 accuracy: 47.222 val_loss: 1.668 val_acc: 46.990 shuffled_val_acc_8: 46.990 shuffled_val_acc_16: 46.990
+epoch - 56 loss: 1.630 accuracy: 47.532 val_loss: 1.692 val_acc: 45.880 shuffled_val_acc_8: 45.880 shuffled_val_acc_16: 45.880
+epoch - 57 loss: 1.628 accuracy: 47.678 val_loss: 1.676 val_acc: 46.080 shuffled_val_acc_8: 46.080 shuffled_val_acc_16: 46.080
+epoch - 58 loss: 1.626 accuracy: 47.778 val_loss: 1.649 val_acc: 47.260 shuffled_val_acc_8: 47.260 shuffled_val_acc_16: 47.260
+epoch - 59 loss: 1.622 accuracy: 47.797 val_loss: 1.676 val_acc: 46.970 shuffled_val_acc_8: 46.970 shuffled_val_acc_16: 46.970
+epoch - 60 loss: 1.617 accuracy: 48.000 val_loss: 1.663 val_acc: 46.970 shuffled_val_acc_8: 46.970 shuffled_val_acc_16: 46.970
+epoch - 61 loss: 1.610 accuracy: 48.450 val_loss: 1.646 val_acc: 47.810 shuffled_val_acc_8: 47.810 shuffled_val_acc_16: 47.810
+epoch - 62 loss: 1.607 accuracy: 48.807 val_loss: 1.634 val_acc: 48.790 shuffled_val_acc_8: 48.790 shuffled_val_acc_16: 48.790
+epoch - 63 loss: 1.632 accuracy: 47.517 val_loss: 1.665 val_acc: 46.930 shuffled_val_acc_8: 46.930 shuffled_val_acc_16: 46.930
+epoch - 64 loss: 1.606 accuracy: 48.688 val_loss: 1.672 val_acc: 46.730 shuffled_val_acc_8: 46.730 shuffled_val_acc_16: 46.730
+epoch - 65 loss: 1.598 accuracy: 49.270 val_loss: 1.632 val_acc: 47.820 shuffled_val_acc_8: 47.820 shuffled_val_acc_16: 47.820
+epoch - 66 loss: 1.590 accuracy: 49.472 val_loss: 1.622 val_acc: 48.410 shuffled_val_acc_8: 48.410 shuffled_val_acc_16: 48.410
+epoch - 67 loss: 1.578 accuracy: 50.165 val_loss: 1.657 val_acc: 47.120 shuffled_val_acc_8: 47.120 shuffled_val_acc_16: 47.120
+epoch - 68 loss: 1.573 accuracy: 50.333 val_loss: 1.639 val_acc: 48.760 shuffled_val_acc_8: 48.760 shuffled_val_acc_16: 48.760
+epoch - 69 loss: 1.574 accuracy: 50.428 val_loss: 1.626 val_acc: 48.460 shuffled_val_acc_8: 48.460 shuffled_val_acc_16: 48.460
+epoch - 70 loss: 1.568 accuracy: 50.865 val_loss: 1.632 val_acc: 48.320 shuffled_val_acc_8: 48.320 shuffled_val_acc_16: 48.320
+epoch - 71 loss: 1.540 accuracy: 52.340 val_loss: 1.606 val_acc: 49.600 shuffled_val_acc_8: 49.600 shuffled_val_acc_16: 49.600
+epoch - 72 loss: 1.519 accuracy: 52.833 val_loss: 1.590 val_acc: 50.590 shuffled_val_acc_8: 50.590 shuffled_val_acc_16: 50.590
+epoch - 73 loss: 1.520 accuracy: 52.835 val_loss: 1.605 val_acc: 49.870 shuffled_val_acc_8: 49.870 shuffled_val_acc_16: 49.870
+epoch - 74 loss: 1.515 accuracy: 53.237 val_loss: 1.581 val_acc: 50.470 shuffled_val_acc_8: 50.470 shuffled_val_acc_16: 50.470
+epoch - 75 loss: 1.508 accuracy: 53.465 val_loss: 1.581 val_acc: 50.700 shuffled_val_acc_8: 50.700 shuffled_val_acc_16: 50.700
+epoch - 76 loss: 1.504 accuracy: 53.815 val_loss: 1.571 val_acc: 51.100 shuffled_val_acc_8: 51.100 shuffled_val_acc_16: 51.100
+epoch - 77 loss: 1.495 accuracy: 54.163 val_loss: 1.569 val_acc: 51.110 shuffled_val_acc_8: 51.110 shuffled_val_acc_16: 51.110
+epoch - 78 loss: 1.493 accuracy: 54.447 val_loss: 1.568 val_acc: 51.140 shuffled_val_acc_8: 51.140 shuffled_val_acc_16: 51.140
+epoch - 79 loss: 1.487 accuracy: 54.597 val_loss: 1.576 val_acc: 50.360 shuffled_val_acc_8: 50.360 shuffled_val_acc_16: 50.360
+epoch - 80 loss: 1.484 accuracy: 54.845 val_loss: 1.558 val_acc: 51.970 shuffled_val_acc_8: 51.970 shuffled_val_acc_16: 51.970
+epoch - 81 loss: 1.481 accuracy: 55.115 val_loss: 1.555 val_acc: 51.680 shuffled_val_acc_8: 51.680 shuffled_val_acc_16: 51.680
+epoch - 82 loss: 1.473 accuracy: 55.520 val_loss: 1.552 val_acc: 51.650 shuffled_val_acc_8: 51.650 shuffled_val_acc_16: 51.650
+epoch - 83 loss: 1.473 accuracy: 55.560 val_loss: 1.549 val_acc: 52.710 shuffled_val_acc_8: 52.710 shuffled_val_acc_16: 52.710
+epoch - 84 loss: 1.468 accuracy: 55.755 val_loss: 1.560 val_acc: 52.010 shuffled_val_acc_8: 52.010 shuffled_val_acc_16: 52.010
+epoch - 85 loss: 1.468 accuracy: 55.845 val_loss: 1.553 val_acc: 52.220 shuffled_val_acc_8: 52.220 shuffled_val_acc_16: 52.220
+epoch - 86 loss: 1.463 accuracy: 56.087 val_loss: 1.540 val_acc: 53.050 shuffled_val_acc_8: 53.050 shuffled_val_acc_16: 53.050
+epoch - 87 loss: 1.461 accuracy: 55.870 val_loss: 1.537 val_acc: 52.700 shuffled_val_acc_8: 52.700 shuffled_val_acc_16: 52.700
+epoch - 88 loss: 1.459 accuracy: 55.990 val_loss: 1.542 val_acc: 52.990 shuffled_val_acc_8: 52.990 shuffled_val_acc_16: 52.990
+epoch - 89 loss: 1.447 accuracy: 56.495 val_loss: 1.548 val_acc: 52.560 shuffled_val_acc_8: 52.560 shuffled_val_acc_16: 52.560
+epoch - 90 loss: 1.452 accuracy: 56.245 val_loss: 1.532 val_acc: 53.600 shuffled_val_acc_8: 53.600 shuffled_val_acc_16: 53.600
+epoch - 91 loss: 1.447 accuracy: 56.612 val_loss: 1.544 val_acc: 52.700 shuffled_val_acc_8: 52.700 shuffled_val_acc_16: 52.700
+epoch - 92 loss: 1.447 accuracy: 56.550 val_loss: 1.542 val_acc: 53.030 shuffled_val_acc_8: 53.030 shuffled_val_acc_16: 53.030
+epoch - 93 loss: 1.442 accuracy: 56.498 val_loss: 1.526 val_acc: 53.860 shuffled_val_acc_8: 53.860 shuffled_val_acc_16: 53.860
+epoch - 94 loss: 1.436 accuracy: 57.163 val_loss: 1.526 val_acc: 53.930 shuffled_val_acc_8: 53.930 shuffled_val_acc_16: 53.930
+epoch - 95 loss: 1.432 accuracy: 57.090 val_loss: 1.532 val_acc: 53.600 shuffled_val_acc_8: 53.600 shuffled_val_acc_16: 53.600
+epoch - 96 loss: 1.431 accuracy: 57.420 val_loss: 1.539 val_acc: 53.160 shuffled_val_acc_8: 53.160 shuffled_val_acc_16: 53.160
+epoch - 97 loss: 1.430 accuracy: 57.117 val_loss: 1.525 val_acc: 53.740 shuffled_val_acc_8: 53.740 shuffled_val_acc_16: 53.740
+epoch - 98 loss: 1.431 accuracy: 57.528 val_loss: 1.532 val_acc: 53.460 shuffled_val_acc_8: 53.460 shuffled_val_acc_16: 53.460
+epoch - 99 loss: 1.424 accuracy: 57.678 val_loss: 1.528 val_acc: 53.640 shuffled_val_acc_8: 53.640 shuffled_val_acc_16: 53.640
+epoch - 100 loss: 1.421 accuracy: 57.653 val_loss: 1.528 val_acc: 53.620 shuffled_val_acc_8: 53.620 shuffled_val_acc_16: 53.620
+epoch - 101 loss: 1.418 accuracy: 58.172 val_loss: 1.518 val_acc: 53.920 shuffled_val_acc_8: 53.920 shuffled_val_acc_16: 53.920
+epoch - 102 loss: 1.414 accuracy: 58.248 val_loss: 1.524 val_acc: 53.410 shuffled_val_acc_8: 53.410 shuffled_val_acc_16: 53.410
+epoch - 103 loss: 1.402 accuracy: 58.885 val_loss: 1.502 val_acc: 54.810 shuffled_val_acc_8: 54.810 shuffled_val_acc_16: 54.810
+epoch - 104 loss: 1.390 accuracy: 59.218 val_loss: 1.502 val_acc: 54.600 shuffled_val_acc_8: 54.600 shuffled_val_acc_16: 54.600
+epoch - 105 loss: 1.385 accuracy: 59.678 val_loss: 1.504 val_acc: 54.960 shuffled_val_acc_8: 54.960 shuffled_val_acc_16: 54.960
+epoch - 106 loss: 1.381 accuracy: 59.828 val_loss: 1.502 val_acc: 55.000 shuffled_val_acc_8: 55.000 shuffled_val_acc_16: 55.000
+epoch - 107 loss: 1.381 accuracy: 59.867 val_loss: 1.506 val_acc: 54.950 shuffled_val_acc_8: 54.950 shuffled_val_acc_16: 54.950
+epoch - 108 loss: 1.372 accuracy: 60.100 val_loss: 1.501 val_acc: 54.900 shuffled_val_acc_8: 54.900 shuffled_val_acc_16: 54.900
+epoch - 109 loss: 1.376 accuracy: 59.917 val_loss: 1.497 val_acc: 55.520 shuffled_val_acc_8: 55.520 shuffled_val_acc_16: 55.520
+epoch - 110 loss: 1.373 accuracy: 60.005 val_loss: 1.491 val_acc: 55.830 shuffled_val_acc_8: 55.830 shuffled_val_acc_16: 55.830
+epoch - 111 loss: 1.370 accuracy: 60.483 val_loss: 1.494 val_acc: 55.590 shuffled_val_acc_8: 55.590 shuffled_val_acc_16: 55.590
+epoch - 112 loss: 1.370 accuracy: 60.430 val_loss: 1.506 val_acc: 55.100 shuffled_val_acc_8: 55.100 shuffled_val_acc_16: 55.100
+epoch - 113 loss: 1.365 accuracy: 60.578 val_loss: 1.490 val_acc: 55.430 shuffled_val_acc_8: 55.430 shuffled_val_acc_16: 55.430
+epoch - 114 loss: 1.362 accuracy: 60.597 val_loss: 1.494 val_acc: 55.330 shuffled_val_acc_8: 55.330 shuffled_val_acc_16: 55.330
+epoch - 115 loss: 1.360 accuracy: 60.888 val_loss: 1.496 val_acc: 55.720 shuffled_val_acc_8: 55.720 shuffled_val_acc_16: 55.720
+epoch - 116 loss: 1.357 accuracy: 60.968 val_loss: 1.494 val_acc: 55.540 shuffled_val_acc_8: 55.540 shuffled_val_acc_16: 55.540
+epoch - 117 loss: 1.357 accuracy: 61.087 val_loss: 1.486 val_acc: 55.670 shuffled_val_acc_8: 55.670 shuffled_val_acc_16: 55.670
+epoch - 118 loss: 1.351 accuracy: 61.267 val_loss: 1.491 val_acc: 55.480 shuffled_val_acc_8: 55.480 shuffled_val_acc_16: 55.480
+epoch - 119 loss: 1.344 accuracy: 61.640 val_loss: 1.485 val_acc: 56.020 shuffled_val_acc_8: 56.020 shuffled_val_acc_16: 56.020
+epoch - 120 loss: 1.347 accuracy: 61.550 val_loss: 1.482 val_acc: 55.890 shuffled_val_acc_8: 55.890 shuffled_val_acc_16: 55.890
+epoch - 121 loss: 1.335 accuracy: 61.875 val_loss: 1.485 val_acc: 55.900 shuffled_val_acc_8: 55.900 shuffled_val_acc_16: 55.900
+epoch - 122 loss: 1.337 accuracy: 62.167 val_loss: 1.478 val_acc: 56.170 shuffled_val_acc_8: 56.170 shuffled_val_acc_16: 56.170
+epoch - 123 loss: 1.334 accuracy: 61.995 val_loss: 1.480 val_acc: 56.130 shuffled_val_acc_8: 56.130 shuffled_val_acc_16: 56.130
+epoch - 124 loss: 1.330 accuracy: 62.345 val_loss: 1.482 val_acc: 56.400 shuffled_val_acc_8: 56.400 shuffled_val_acc_16: 56.400
+epoch - 125 loss: 1.332 accuracy: 62.165 val_loss: 1.478 val_acc: 56.060 shuffled_val_acc_8: 56.060 shuffled_val_acc_16: 56.060
+epoch - 126 loss: 1.329 accuracy: 62.388 val_loss: 1.482 val_acc: 56.100 shuffled_val_acc_8: 56.100 shuffled_val_acc_16: 56.100
+epoch - 127 loss: 1.322 accuracy: 62.375 val_loss: 1.480 val_acc: 56.680 shuffled_val_acc_8: 56.680 shuffled_val_acc_16: 56.680
+epoch - 128 loss: 1.326 accuracy: 62.693 val_loss: 1.479 val_acc: 56.460 shuffled_val_acc_8: 56.460 shuffled_val_acc_16: 56.460
+epoch - 129 loss: 1.323 accuracy: 62.855 val_loss: 1.474 val_acc: 56.540 shuffled_val_acc_8: 56.540 shuffled_val_acc_16: 56.540
+epoch - 130 loss: 1.322 accuracy: 62.685 val_loss: 1.476 val_acc: 56.330 shuffled_val_acc_8: 56.330 shuffled_val_acc_16: 56.330
+epoch - 131 loss: 1.321 accuracy: 62.530 val_loss: 1.474 val_acc: 56.550 shuffled_val_acc_8: 56.550 shuffled_val_acc_16: 56.550
+epoch - 132 loss: 1.323 accuracy: 62.785 val_loss: 1.475 val_acc: 56.500 shuffled_val_acc_8: 56.500 shuffled_val_acc_16: 56.500
+epoch - 133 loss: 1.318 accuracy: 62.568 val_loss: 1.473 val_acc: 56.640 shuffled_val_acc_8: 56.640 shuffled_val_acc_16: 56.640
+epoch - 134 loss: 1.318 accuracy: 63.032 val_loss: 1.475 val_acc: 56.640 shuffled_val_acc_8: 56.640 shuffled_val_acc_16: 56.640
+epoch - 135 loss: 1.313 accuracy: 63.170 val_loss: 1.478 val_acc: 56.620 shuffled_val_acc_8: 56.620 shuffled_val_acc_16: 56.620
+epoch - 136 loss: 1.310 accuracy: 63.362 val_loss: 1.472 val_acc: 56.760 shuffled_val_acc_8: 56.760 shuffled_val_acc_16: 56.760
+epoch - 137 loss: 1.306 accuracy: 63.407 val_loss: 1.468 val_acc: 56.680 shuffled_val_acc_8: 56.680 shuffled_val_acc_16: 56.680
+epoch - 138 loss: 1.309 accuracy: 63.475 val_loss: 1.473 val_acc: 56.620 shuffled_val_acc_8: 56.620 shuffled_val_acc_16: 56.620
+epoch - 139 loss: 1.304 accuracy: 63.617 val_loss: 1.471 val_acc: 56.980 shuffled_val_acc_8: 56.980 shuffled_val_acc_16: 56.980
+epoch - 140 loss: 1.308 accuracy: 63.172 val_loss: 1.468 val_acc: 56.930 shuffled_val_acc_8: 56.930 shuffled_val_acc_16: 56.930
+epoch - 141 loss: 1.300 accuracy: 63.672 val_loss: 1.473 val_acc: 56.800 shuffled_val_acc_8: 56.800 shuffled_val_acc_16: 56.800
+epoch - 142 loss: 1.306 accuracy: 63.523 val_loss: 1.472 val_acc: 56.870 shuffled_val_acc_8: 56.870 shuffled_val_acc_16: 56.870
+epoch - 143 loss: 1.300 accuracy: 63.627 val_loss: 1.467 val_acc: 56.970 shuffled_val_acc_8: 56.970 shuffled_val_acc_16: 56.970
+epoch - 144 loss: 1.300 accuracy: 63.445 val_loss: 1.472 val_acc: 56.880 shuffled_val_acc_8: 56.880 shuffled_val_acc_16: 56.880
+epoch - 145 loss: 1.298 accuracy: 63.860 val_loss: 1.472 val_acc: 56.820 shuffled_val_acc_8: 56.820 shuffled_val_acc_16: 56.820
+epoch - 146 loss: 1.298 accuracy: 63.752 val_loss: 1.471 val_acc: 57.010 shuffled_val_acc_8: 57.010 shuffled_val_acc_16: 57.010
+epoch - 147 loss: 1.297 accuracy: 63.852 val_loss: 1.473 val_acc: 56.790 shuffled_val_acc_8: 56.790 shuffled_val_acc_16: 56.790
+epoch - 148 loss: 1.298 accuracy: 63.950 val_loss: 1.472 val_acc: 56.910 shuffled_val_acc_8: 56.910 shuffled_val_acc_16: 56.910
+epoch - 149 loss: 1.293 accuracy: 64.153 val_loss: 1.471 val_acc: 57.060 shuffled_val_acc_8: 57.060 shuffled_val_acc_16: 57.060
+epoch - 150 loss: 1.294 accuracy: 63.995 val_loss: 1.471 val_acc: 56.950 shuffled_val_acc_8: 56.950 shuffled_val_acc_16: 56.950
+epoch - 151 loss: 1.298 accuracy: 63.870 val_loss: 1.472 val_acc: 56.900 shuffled_val_acc_8: 56.900 shuffled_val_acc_16: 56.900
+epoch - 152 loss: 1.293 accuracy: 63.885 val_loss: 1.472 val_acc: 57.150 shuffled_val_acc_8: 57.150 shuffled_val_acc_16: 57.150
+epoch - 153 loss: 1.290 accuracy: 64.138 val_loss: 1.471 val_acc: 57.000 shuffled_val_acc_8: 57.000 shuffled_val_acc_16: 57.000
+epoch - 154 loss: 1.296 accuracy: 63.915 val_loss: 1.469 val_acc: 57.230 shuffled_val_acc_8: 57.230 shuffled_val_acc_16: 57.230
+epoch - 155 loss: 1.295 accuracy: 64.105 val_loss: 1.471 val_acc: 56.960 shuffled_val_acc_8: 56.960 shuffled_val_acc_16: 56.960
+epoch - 156 loss: 1.293 accuracy: 64.127 val_loss: 1.468 val_acc: 57.010 shuffled_val_acc_8: 57.010 shuffled_val_acc_16: 57.010
+epoch - 157 loss: 1.292 accuracy: 64.180 val_loss: 1.473 val_acc: 57.020 shuffled_val_acc_8: 57.020 shuffled_val_acc_16: 57.020
+epoch - 158 loss: 1.292 accuracy: 64.395 val_loss: 1.470 val_acc: 57.150 shuffled_val_acc_8: 57.150 shuffled_val_acc_16: 57.150
+epoch - 159 loss: 1.291 accuracy: 64.532 val_loss: 1.471 val_acc: 56.940 shuffled_val_acc_8: 56.940 shuffled_val_acc_16: 56.940
+epoch - 160 loss: 1.289 accuracy: 64.498 val_loss: 1.468 val_acc: 57.160 shuffled_val_acc_8: 57.160 shuffled_val_acc_16: 57.160
+epoch - 161 loss: 1.289 accuracy: 64.145 val_loss: 1.469 val_acc: 57.160 shuffled_val_acc_8: 57.160 shuffled_val_acc_16: 57.160
+epoch - 162 loss: 1.288 accuracy: 64.550 val_loss: 1.472 val_acc: 56.840 shuffled_val_acc_8: 56.840 shuffled_val_acc_16: 56.840
+epoch - 163 loss: 1.279 accuracy: 64.713 val_loss: 1.473 val_acc: 56.990 shuffled_val_acc_8: 56.990 shuffled_val_acc_16: 56.990
+epoch - 164 loss: 1.287 accuracy: 64.315 val_loss: 1.468 val_acc: 57.070 shuffled_val_acc_8: 57.070 shuffled_val_acc_16: 57.070
+epoch - 165 loss: 1.283 accuracy: 64.470 val_loss: 1.468 val_acc: 57.040 shuffled_val_acc_8: 57.040 shuffled_val_acc_16: 57.040
+epoch - 166 loss: 1.284 accuracy: 64.718 val_loss: 1.468 val_acc: 57.290 shuffled_val_acc_8: 57.290 shuffled_val_acc_16: 57.290
+epoch - 167 loss: 1.282 accuracy: 64.660 val_loss: 1.466 val_acc: 57.250 shuffled_val_acc_8: 57.250 shuffled_val_acc_16: 57.250
+epoch - 168 loss: 1.280 accuracy: 64.695 val_loss: 1.469 val_acc: 57.220 shuffled_val_acc_8: 57.220 shuffled_val_acc_16: 57.220
+epoch - 169 loss: 1.279 accuracy: 64.850 val_loss: 1.467 val_acc: 57.140 shuffled_val_acc_8: 57.140 shuffled_val_acc_16: 57.140
+epoch - 170 loss: 1.280 accuracy: 64.733 val_loss: 1.468 val_acc: 57.370 shuffled_val_acc_8: 57.370 shuffled_val_acc_16: 57.370
+epoch - 171 loss: 1.277 accuracy: 64.877 val_loss: 1.466 val_acc: 57.010 shuffled_val_acc_8: 57.010 shuffled_val_acc_16: 57.010
+epoch - 172 loss: 1.281 accuracy: 64.605 val_loss: 1.468 val_acc: 57.160 shuffled_val_acc_8: 57.160 shuffled_val_acc_16: 57.160
+epoch - 173 loss: 1.280 accuracy: 64.763 val_loss: 1.468 val_acc: 57.080 shuffled_val_acc_8: 57.080 shuffled_val_acc_16: 57.080
+epoch - 174 loss: 1.280 accuracy: 64.890 val_loss: 1.467 val_acc: 57.290 shuffled_val_acc_8: 57.290 shuffled_val_acc_16: 57.290
+epoch - 175 loss: 1.279 accuracy: 64.763 val_loss: 1.468 val_acc: 56.990 shuffled_val_acc_8: 56.990 shuffled_val_acc_16: 56.990
+epoch - 176 loss: 1.281 accuracy: 64.695 val_loss: 1.466 val_acc: 57.300 shuffled_val_acc_8: 57.300 shuffled_val_acc_16: 57.300
+epoch - 177 loss: 1.281 accuracy: 64.843 val_loss: 1.467 val_acc: 57.140 shuffled_val_acc_8: 57.140 shuffled_val_acc_16: 57.140
+epoch - 178 loss: 1.280 accuracy: 64.730 val_loss: 1.467 val_acc: 57.260 shuffled_val_acc_8: 57.260 shuffled_val_acc_16: 57.260
+epoch - 179 loss: 1.276 accuracy: 64.685 val_loss: 1.467 val_acc: 57.160 shuffled_val_acc_8: 57.160 shuffled_val_acc_16: 57.160
+epoch - 180 loss: 1.270 accuracy: 64.945 val_loss: 1.466 val_acc: 57.240 shuffled_val_acc_8: 57.240 shuffled_val_acc_16: 57.240
+epoch - 181 loss: 1.274 accuracy: 64.948 val_loss: 1.468 val_acc: 57.280 shuffled_val_acc_8: 57.280 shuffled_val_acc_16: 57.280
+epoch - 182 loss: 1.275 accuracy: 65.123 val_loss: 1.468 val_acc: 57.320 shuffled_val_acc_8: 57.320 shuffled_val_acc_16: 57.320
+epoch - 183 loss: 1.273 accuracy: 64.905 val_loss: 1.466 val_acc: 57.430 shuffled_val_acc_8: 57.430 shuffled_val_acc_16: 57.430
+epoch - 184 loss: 1.273 accuracy: 65.290 val_loss: 1.467 val_acc: 57.290 shuffled_val_acc_8: 57.290 shuffled_val_acc_16: 57.290
+epoch - 185 loss: 1.274 accuracy: 65.007 val_loss: 1.467 val_acc: 57.240 shuffled_val_acc_8: 57.240 shuffled_val_acc_16: 57.240
+epoch - 186 loss: 1.272 accuracy: 65.073 val_loss: 1.467 val_acc: 57.460 shuffled_val_acc_8: 57.460 shuffled_val_acc_16: 57.460
+epoch - 187 loss: 1.274 accuracy: 64.945 val_loss: 1.468 val_acc: 57.160 shuffled_val_acc_8: 57.160 shuffled_val_acc_16: 57.160
+epoch - 188 loss: 1.268 accuracy: 65.350 val_loss: 1.468 val_acc: 57.290 shuffled_val_acc_8: 57.290 shuffled_val_acc_16: 57.290
+epoch - 189 loss: 1.273 accuracy: 64.920 val_loss: 1.467 val_acc: 57.290 shuffled_val_acc_8: 57.290 shuffled_val_acc_16: 57.290
+epoch - 190 loss: 1.270 accuracy: 65.165 val_loss: 1.467 val_acc: 57.260 shuffled_val_acc_8: 57.260 shuffled_val_acc_16: 57.260
+epoch - 191 loss: 1.272 accuracy: 64.808 val_loss: 1.466 val_acc: 57.410 shuffled_val_acc_8: 57.410 shuffled_val_acc_16: 57.410
+epoch - 192 loss: 1.272 accuracy: 65.073 val_loss: 1.467 val_acc: 57.280 shuffled_val_acc_8: 57.280 shuffled_val_acc_16: 57.280
+epoch - 193 loss: 1.273 accuracy: 64.972 val_loss: 1.467 val_acc: 57.330 shuffled_val_acc_8: 57.330 shuffled_val_acc_16: 57.330
+epoch - 194 loss: 1.271 accuracy: 65.265 val_loss: 1.466 val_acc: 57.230 shuffled_val_acc_8: 57.230 shuffled_val_acc_16: 57.230
+epoch - 195 loss: 1.272 accuracy: 65.037 val_loss: 1.466 val_acc: 57.260 shuffled_val_acc_8: 57.260 shuffled_val_acc_16: 57.260
+epoch - 196 loss: 1.269 accuracy: 65.210 val_loss: 1.466 val_acc: 57.330 shuffled_val_acc_8: 57.330 shuffled_val_acc_16: 57.330
+epoch - 197 loss: 1.273 accuracy: 65.108 val_loss: 1.466 val_acc: 57.410 shuffled_val_acc_8: 57.410 shuffled_val_acc_16: 57.410
+epoch - 198 loss: 1.273 accuracy: 65.125 val_loss: 1.466 val_acc: 57.420 shuffled_val_acc_8: 57.420 shuffled_val_acc_16: 57.420
+epoch - 199 loss: 1.268 accuracy: 65.455 val_loss: 1.466 val_acc: 57.350 shuffled_val_acc_8: 57.350 shuffled_val_acc_16: 57.350
+epoch - 200 loss: 1.271 accuracy: 65.067 val_loss: 1.466 val_acc: 57.440 shuffled_val_acc_8: 57.440 shuffled_val_acc_16: 57.440
+epoch - 201 loss: 1.270 accuracy: 65.162 val_loss: 1.465 val_acc: 57.330 shuffled_val_acc_8: 57.330 shuffled_val_acc_16: 57.330
+Early stopping at epoch 201
+Finished training
+Test loss: 1.463 accuracy: 57.800
+Patch shuffle test loss for patch-size 16: 1.463 accuracy: 57.800
+Patch shuffle test loss for patch-size 8: 1.463 accuracy: 57.800
+Finished: Sun Mar 15 09:32:34 PM EDT 2026
+
+==============================
+All jobs complete: Sun Mar 15 09:32:34 PM EDT 2026
+==============================

@@ -478,15 +478,15 @@ The embedding dimensions per model are:
 
 ### PCA Visualisations
 
-| `Net_FC`                     |  |
-| `D-shuffletruffle-FC`        |  |
-| `N-shuffletruffle-FC`        |  |
+| `Net_FC`                     | ![](pca_plots/pca-Plain-Old-CIFAR10-FC.png)|
+| `D-shuffletruffle-FC`        | ![](pca_plots/pca-D-shuffletruffle-FC.png) |
+| `N-shuffletruffle-FC`        | ![](pca_plots/pca-N-shuffletruffle-FC.png) |
 | `Net_CNN`                    | — |
 | `D-shuffletruffle-CNN`       | — |
 | `N-shuffletruffle-CNN`       | — |
-| `Net_Attention`              |  |
-| `D-shuffletruffle-Attention` |  |
-| `N-shuffletruffle-Attention` |  |
+| `Net_Attention`              | ![](pca_plots/pca-Plain-Old-CIFAR10-Attention.png) |
+| `D-shuffletruffle-Attention` | ![](pca_plots/pca-D-shuffletruffle-Attention.png) |
+| `N-shuffletruffle-Attention` | ![](pca_plots/pca-N-shuffletruffle-Attention.png) |
 
 ### PCA Insights
 
@@ -521,7 +521,7 @@ The fundamental challenge is achieving high clean accuracy while maintaining per
 
 **Deeper Deep Sets with cross-patch interaction via attention but without positional encoding:** Our current Deep Sets models process patches independently before aggregation. Adding a step of cross-patch attention (without positional encodings) before mean pooling would allow patches to condition their representations on what other patches look like — providing the interaction benefits of attention while preserving invariance through the final orderless pooling.
 
-## **Equivariant neural networks:** Networks designed using the theory of group-equivariant convolutions can be constructed to be exactly invariant to specific symmetry groups, including permutation groups. This is a more principled approach to invariance than architectural tricks and could achieve both higher accuracy and provable invariance simultaneously.
+**Equivariant neural networks:** Networks designed using the theory of group-equivariant convolutions can be constructed to be exactly invariant to specific symmetry groups, including permutation groups. This is a more principled approach to invariance than architectural tricks and could achieve both higher accuracy and provable invariance simultaneously.
 
 ## References
 
