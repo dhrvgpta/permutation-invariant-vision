@@ -125,6 +125,8 @@ CIFAR_DIM = 32
 class Net_CNN(nn.Module):
     def __init__(self):
         super(Net_CNN, self).__init__()
+        self.flatten = nn.Flatten()
+        
         self.featureExtractor = nn.Sequential(
             nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1),
             nn.BatchNorm2d(32),
@@ -141,24 +143,31 @@ class Net_CNN(nn.Module):
             nn.ReLU() # 8x8
         )
 
-        self.classifier = nn.Sequential(
+        self.fullyConnected = nn.Sequential(
             nn.Flatten(), # 2D -> 1D
             nn.Linear(128*8*8, 256), 
             nn.BatchNorm1d(256), 
             nn.ReLU(), 
             nn.Dropout(0.5), # Aggressive dropout (0.5 from NLP std practice)
-            nn.Linear(256, 10) # 10 classes for CIFAR-10
         )
+        self.classifier = nn.Linear(256, 10) # 10 classes for CIFAR-10
 
     def forward(self, x):
         x = self.featureExtractor(x)
+        x = self.fullyConnected(x)
         x = self.classifier(x)
         return x
+    
+    # embedding extraction duplicated from Net_FC
+    def extractEmbedding(self, x):
+        x = self.featureExtractor(x)
+        return self.fullyConnected(self.flatten(x))
     
 class Shuffletruffle_CNN(nn.Module):
     # Default is CIFAR_DIM, which should just be the original image
     def __init__(self, patch_size=CIFAR_DIM):
         super(Shuffletruffle_CNN, self).__init__()
+        self.flatten = nn.Flatten()
 
         self.patch_size = patch_size
 
@@ -179,14 +188,14 @@ class Shuffletruffle_CNN(nn.Module):
             nn.AdaptiveAvgPool2d((1,1))
         )
 
-        self.classifier = nn.Sequential(
+        self.fullyConnected = nn.Sequential(
             # Flatten done by Adaptive Pool, use 128 channels above
             nn.Linear(128, 256), 
             nn.BatchNorm1d(256), 
             nn.ReLU(), 
             nn.Dropout(0.8), # Because of decreased resolution, more aggressive dropout
-            nn.Linear(256, 10) # 10 classes for CIFAR-10
         )
+        self.classifier = nn.Linear(256, 10) # 10 classes for CIFAR-10
 
     def forward(self, x):
         limits = [i for i in range(0, CIFAR_DIM, self.patch_size)]
@@ -211,8 +220,15 @@ class Shuffletruffle_CNN(nn.Module):
         features = features.view(B, N, -1)  # [B, N, 64]
         # <---
 
-        x = self.classifier(torch.mean(features, dim=1))
+        x = torch.mean(features, dim=1)
+        x = self.fullyConnected(x)
+        x = self.classifier(x)
         return x
+    
+    # same as in Net_CNN
+    def extractEmbedding(self, x):
+        x = self.featureExtractor(x)
+        return self.fullyConnected(self.flatten(x))
 
 class Net_D_shuffletruffle_CNN(Shuffletruffle_CNN):
     def __init__(self):
