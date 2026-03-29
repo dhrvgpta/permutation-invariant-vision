@@ -114,6 +114,71 @@ We chose GELU over ReLU because it provides smoother gradients, which helps with
 
 ---
 
+### Task 1 — Convolutional Neural Network (`Net_CNN`)
+
+#### Architecture
+
+The architecture is a standard 3+1 CNN architecture consisting of 3x3 kernels 
+with appropriate stride and padding. Each convolution is followed by a batch
+normalization, ReLU, and then max pooled with a 2x2 kernel. The number of
+channels is doubled each time, from 32 to 64 to 128.
+
+The 2D network is then flattened for the fully-connected portion which consists
+of one final hidden layer (again doubling the effective channels from 128 to 
+256) before the final output layer. A relatively aggressive dropout of 0.5 was 
+used, in accordance with my experience with standard practice in NLP.
+
+For testing, the default hyperparameters were used.
+
+
+```
+# CNN Portion ---]
+
+Conv2d( 3,  32, kernel_size=3, stride=1, padding=1) 
+     -> BatchNorm2d -> ReLU -> MaxPool2d(kernel_size=2, stride=2) ->
+Conv2d(32,  64, kernel_size=3, stride=1, padding=1)
+     -> BatchNorm2d -> ReLU -> MaxPool2d(kernel_size=2, stride=2) ->
+Conv2d(64, 128, kernel_size=3, stride=1, padding=1)
+     -> BatchNorm2d -> ReLU
+
+---|
+
+# FC Portion ---]
+
+Flatten -> Linear(8192, 256) -> BatchNorm1d -> ReLU -> Dropout(0.5) ->
+        -> Linear( 256,  10)
+
+---|
+
+```
+
+#### Hyperparameters
+
+
+| Parameter         | Value |
+| ----------------- | ----- |
+| Epochs            | 100   |
+| Batch Size        | 128   |
+| Learning Rate     | 1e-2  |
+| L2 Regularization | 0.00  |
+
+
+#### Results
+
+
+| Test Set | Loss  | Accuracy |
+| -------- | ----- | -------- |
+| Clean    | 1.173 | 71.59%   |
+| Patch-16 | 1.824 | 40.50%   |
+| Patch-8  | 2.117 | 30.41%   |
+
+
+#### Discussion
+
+The CNN achieved much greater accuracy than the FC network throughout despite a simpler structure and activation function. Clean accuracy was 71.59% vs FC's 65.62%, while Patch-16 was 40.50% vs FC's 29.69%. This reflects strongly on the CNN's inherent advantage in image processing due to the localization of its kernels, passing the structure of the image down through the layers instead of each pixel being treated in isolation.
+
+---
+
 ### Task 1 — Attention / Transformer Network (`Net_Attention`)
 
 #### Architecture
@@ -174,7 +239,7 @@ We chose small 4×4 patches over larger alternatives to give the model 64 tokens
 | Model           | Clean Accuracy | Clean Loss |
 | --------------- | -------------- | ---------- |
 | `Net_FC`        | 65.62%         | 1.129      |
-| `Net_CNN`       | —              | —          |
+| `Net_CNN`       | 71.59%         | 1.173      |
 | `Net_Attention` | 88.24%         | 0.677      |
 
 
@@ -246,6 +311,47 @@ RandAugment was removed from the training transform for this model (and kept for
 
 ---
 
+### Task 2 — D-Shuffletruffle CNN (`Net_D_shuffletruffle_CNN`)
+
+#### Architecture
+
+The architecture of the CNN is identical to the original Net_CNN with two caveats: `Flatten` is replaced by `AdaptiveAvgPool2d((1,1))` to account for the batches, and the `forward()` method divides the training image into quadrants which are used as elements of a batch for training, as detailed in the **Discussion** section below. This architecture was refactored into a `Shuffletruffle_CNN` superclass for reuse with `Net_N_shuffletruffle_CNN` as well.
+
+#### Hyperparameters
+
+
+| Parameter         | Value |
+| ----------------- | ----- |
+| Epochs            | 100   |
+| Batch Size        | 128   |
+| Learning Rate     | 1e-2  |
+| L2 Regularization | 0.00  |
+
+
+#### Results
+
+
+| Test Set | Loss  | Accuracy |
+| -------- | ----- | -------- |
+| Clean    | 0.985 | 80.63%   |
+| Patch-16 | 0.985 | 80.63%   |
+| Patch-8  | 1.428 | 59.63%   |
+
+
+Accuracy gap (clean vs patch-16): **0.00%**
+
+#### Discussion
+
+Various architectures were tried before settling on the one above. Initial attempts tried drastically reducing the feature space (both in the final or initial layers of convolution), increasing the feature space through reflection padding, and a custom averaging kernel that only considered its four corners. The best performing of these was the reflection padding, with Clean 69.84% accuracy vs 41.24% for Patch-16.
+
+Since averaging the quadrants would remove any relative locality information, this method was further pursued. After consulting Gemini for ideas, it suggested treating the quadrants as distinct images within a batch instead of as parts of the image. The batch itself could then be averaged for the final output. This is the approach which I went with and which was refactored to allow for patches of various sizes.
+
+That this relied on averaging the four quadrants against one another explains the impressively low accuracy gap. The average of a non-shuffled and shuffled image should be the same. However, the strong performance in the Patch-8 case as well is surprising since information is still scattered across its (relative) subpatches.
+
+This model performs better than either the FC or ViT architectures, despite ViT performing better in Task 1. Moreover, it exceeds its own performance from Task 1 at 80.63% vs 71.59%. Given that locality information is lost in the averaging, perhaps subjects existed in different corners of the image, making learning generalized patterns difficult. I.e. off-center subjects became centered.
+
+---
+
 ### Task 2 — D-Shuffletruffle Attention (`Net_D_shuffletruffle_Attention`)
 
 #### Architecture
@@ -304,7 +410,7 @@ A lower weight decay (0.02 vs 0.05 for the plain model) was used because the inf
 | Model                        | Clean Accuracy | Clean Loss | Patch-16 Accuracy | Patch-16 Loss | Gap (clean vs patch-16) |
 | ---------------------------- | -------------- | ---------- | ----------------- | ------------- | ----------------------- |
 | `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | **0.00%**              |
-| `D-shuffletruffle-CNN`       | —              | —          | —                 | —             | —                       |
+| `D-shuffletruffle-CNN`       | 80.63%         | 0.985      | 80.63%            | 0.985         | **0.00%** —                       |
 | `D-shuffletruffle-Attention` | 77.66%         | 0.980      | 77.66%            | 0.980         | **0.00%**              |
 
 
@@ -371,6 +477,42 @@ The N-model (70.62%) outperforms the D-model (67.88%) on clean accuracy because 
 
 ---
 
+### Task 3 — N-Shuffletruffle CNN (`Net_N_shuffletruffle_CNN`)
+
+#### Architecture
+
+The architecture is identical to `Net_D_shuffletruffle_CNN` as it uses the same superclass, `ShuffleTruffle_CNN`, with `patch_size=8`. 
+
+#### Hyperparameters
+
+
+| Parameter         | Value |
+| ----------------- | ----- |
+| Epochs            | 100   |
+| Batch Size        | 128   |
+| Learning Rate     | 1e-2  |
+| L2 Regularization | 0.00  |
+
+
+#### Results
+
+
+| Test Set | Loss  | Accuracy |
+| -------- | ----- | -------- |
+| Clean    | 1.097 | 75.39%   |
+| Patch-16 | 1.097 | 75.39%   |
+| Patch-8  | 1.097 | 75.39%   |
+
+
+Accuracy gap (clean vs patch-8): **0.00%**
+Accuracy gap (clean vs patch-16): **0.00%**
+
+#### Discussion
+
+As with the `D_shuffletruffle_CNN`, there is no longer an accuracy discrepancy between the shuffled and un-shuffled images. Notably, the performance is nearly on par with `Net_N_shuffletruffle_Attention`, <1.50%.
+
+---
+
 ### Task 3 — N-Shuffletruffle Attention (`Net_N_shuffletruffle_Attention`)
 
 #### Architecture
@@ -427,9 +569,9 @@ The D-model's accuracy on patch-16 (77.66%) and D-model's accuracy on patch-8 (5
 
 | Model                        | Clean Accuracy | Clean Loss | Patch-8 Accuracy | Patch-8 Loss | Gap (clean vs patch-8) |
 | ---------------------------- | -------------- | ---------- | ---------------- | ------------ | ---------------------- |
-| `N-shuffletruffle-FC`        | 70.62%         | 0.878      | 70.62%           | 0.878        | **0.00%**             |
-| `N-shuffletruffle-CNN`       | —              | —          | —                | —            | —                      |
-| `N-shuffletruffle-Attention` | 76.80%         | 1.036      | 76.80%           | 1.036        | **0.00%**             |
+| `N-shuffletruffle-FC`        | 70.62%         | 0.878      | 70.62%           | 0.878        | **0.00%**              |
+| `N-shuffletruffle-CNN`       | 75.39%         | 1.097      | 75.39%           | 1.097        | **0.00%**              |
+| `N-shuffletruffle-Attention` | 76.80%         | 1.036      | 76.80%           | 1.036        | **0.00%**              |
 
 
 ---
@@ -446,9 +588,9 @@ All 9 models evaluated on all 3 test sets (test accuracy % / test loss):
 | `Net_FC`                     | 65.62%         | 1.129      | 29.69%            | 2.139         | 21.81%           | 2.377        |
 | `D-shuffletruffle-FC`        | 67.88%         | 0.975      | 67.88%            | 0.975         | 33.69%           | 2.239        |
 | `N-shuffletruffle-FC`        | 70.62%         | 0.878      | 70.62%            | 0.878         | 70.62%           | 0.878        |
-| `Net_CNN`                    | —              | —          | —                 | —             | —                | —            |
-| `D-shuffletruffle-CNN`       | —              | —          | —                 | —             | —                | —            |
-| `N-shuffletruffle-CNN`       | —              | —          | —                 | —             | —                | —            |
+| `Net_CNN`                    | -         | -      | -            | -         | -           | -        |
+| `D-shuffletruffle-CNN`       | 80.63%         | 0.985      | 80.63%            | 0.985         | 59.63%           | 1.428        |
+| `N-shuffletruffle-CNN`       | 75.39%         | 1.097      | 75.39%            | 1.097         | 75.39%           | 1.097        |
 | `Net_Attention`              | 88.24%         | 0.677      | 55.16%            | 1.894         | 50.92%           | 2.059        |
 | `D-shuffletruffle-Attention` | 77.66%         | 0.980      | 77.66%            | 0.980         | 56.72%           | 1.669        |
 | `N-shuffletruffle-Attention` | 76.80%         | 1.036      | 76.80%            | 1.036         | 76.80%           | 1.036        |
