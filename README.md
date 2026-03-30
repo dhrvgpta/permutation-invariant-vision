@@ -67,9 +67,7 @@ Training augmentation for all Task 1 models: `RandomCrop(32, padding=4)` + `Rand
 
 Optimiser: AdamW. Scheduler: linear warmup for the first `epochs // 10` epochs (start factor 0.1), then cosine annealing to `eta_min=1e-6`.
 
----
-
-### Task 1 — Fully Connected Network (`Net_FC`)
+### Fully Connected Network (`Net_FC`)
 
 #### Architecture
 
@@ -118,9 +116,7 @@ The FC network achieves 65.62% clean accuracy. Its performance collapses complet
 
 We chose GELU over ReLU because it provides smoother gradients, which helps with the deeper network. BatchNorm1d before each activation stabilises training and acts as an additional regulariser. Dropout rates of 0.2 in the wider early layers and 0.1 in the narrower later layers reflect the higher redundancy in the wider layers.
 
----
-
-### Task 1 — Convolutional Neural Network (`Net_CNN`)
+### Convolutional Neural Network (`Net_CNN`)
 
 #### Architecture
 
@@ -188,9 +184,7 @@ Flatten -> Linear(8192, 256) -> BatchNorm1d -> ReLU -> Dropout(0.5) ->
 
 The CNN achieved much greater accuracy than the FC network throughout despite a simpler structure and activation function. Clean accuracy was 71.59% vs FC's 65.62%, while Patch-16 was 40.50% vs FC's 29.69%. This reflects strongly on the CNN's inherent advantage in image processing due to the localization of its kernels, passing the structure of the image down through the layers instead of each pixel being treated in isolation.
 
----
-
-### Task 1 — Attention / Transformer Network (`Net_Attention`)
+### Attention / Transformer Network (`Net_Attention`)
 
 #### Architecture
 
@@ -247,9 +241,7 @@ Our transformer achieves 88.24% clean accuracy — significantly above the FC ne
 
 We chose small 4×4 patches over larger alternatives to give the model 64 tokens for richer spatial coverage than 8×8 patches (16 tokens) or 16×16 patches (4 tokens). The CLS token aggregates a global representation across all 64 tokens. Pre-norm (LayerNorm before attention) is more stable than post-norm when training from scratch. The learning rate of 6e-4 follows the linear scaling rule from the batch size of 1024 (base 3e-4 at batch 256). Warmup is essential for transformers as random attention weights at initialisation produce destructively large gradients without it.
 
----
-
-### Task 1 — Comparative Table
+### Comparative Table
 
 
 | Model           | Clean Accuracy | Clean Loss |
@@ -269,9 +261,7 @@ The D-shuffletruffle has a large receptive field — each lens covers a coarse r
 
 We discovered that robustness to patch shuffling cannot be learned from unshuffled data, it must be guaranteed architecturally. A model that has never seen shuffled data during training can only be invariant if its architecture makes the output independent of token order by construction.
 
----
-
-### Task 2 — D-Shuffletruffle FC (`Net_D_shuffletruffle_FC`)
+### D-Shuffletruffle FC (`Net_D_shuffletruffle_FC`)
 
 #### Architecture
 
@@ -333,7 +323,7 @@ RandAugment was removed from the training transform for this model (and kept for
 
 ---
 
-### Task 2 — D-Shuffletruffle CNN (`Net_D_shuffletruffle_CNN`)
+### D-Shuffletruffle CNN (`Net_D_shuffletruffle_CNN`)
 
 #### Architecture
 
@@ -380,7 +370,7 @@ This model performs better than either the FC or ViT architectures, despite ViT 
 
 ---
 
-### Task 2 — D-Shuffletruffle Attention (`Net_D_shuffletruffle_Attention`)
+### D-Shuffletruffle Attention (`Net_D_shuffletruffle_Attention`)
 
 #### Architecture
 
@@ -436,9 +426,7 @@ With only 4 tokens, there is an information bottleneck — each token must carry
 
 A lower weight decay (0.02 vs 0.05 for the plain model) was used because the information bottleneck at 4 tokens already limits overfitting — heavier regularisation would harm fitting capacity that is already constrained by design.
 
----
-
-### Task 2 — Comparative Table
+### Comparative Table
 
 
 | Model                        | Clean Accuracy | Clean Loss | Patch-16 Accuracy | Patch-16 Loss | Gap (clean vs patch-16) |
@@ -450,7 +438,7 @@ A lower weight decay (0.02 vs 0.05 for the plain model) was used because the inf
 
 ---
 
-## Task 3 — N-Shuffletruffle Model (8×8 Patch Robustness)
+## N-Shuffletruffle Model (8×8 Patch Robustness)
 
 ### Problem Formulation
 
@@ -458,7 +446,7 @@ The N-shuffletruffle has a smaller receptive field — each lens covers a finer 
 
 ---
 
-### Task 3 — N-Shuffletruffle FC (`Net_N_shuffletruffle_FC`)
+### N-Shuffletruffle FC (`Net_N_shuffletruffle_FC`)
 
 #### Architecture
 
@@ -517,7 +505,7 @@ The N-model (70.62%) outperforms the D-model (67.88%) on clean accuracy because 
 
 ---
 
-### Task 3 — N-Shuffletruffle CNN (`Net_N_shuffletruffle_CNN`)
+### N-Shuffletruffle CNN (`Net_N_shuffletruffle_CNN`)
 
 #### Architecture
 
@@ -556,9 +544,7 @@ Accuracy gap (clean vs patch-16): **0.00%**
 
 As with the `D_shuffletruffle_CNN`, there is no longer an accuracy discrepancy between the shuffled and un-shuffled images. Notably, the performance is nearly on par with `Net_N_shuffletruffle_Attention`, <1.50%.
 
----
-
-### Task 3 — N-Shuffletruffle Attention (`Net_N_shuffletruffle_Attention`)
+### N-Shuffletruffle Attention (`Net_N_shuffletruffle_Attention`)
 
 #### Architecture
 
@@ -612,9 +598,7 @@ The N-Attention model achieves identical results across all three test sets, con
 
 The D-model's accuracy on patch-16 (77.66%) and D-model's accuracy on patch-8 (56.72%) differ, while the N-model achieves the same accuracy on all three sets (76.80%). This exactly satisfies the assignment's requirement that D and N models have different accuracy profiles across the two shuffled test sets. The difference arises from the fundamental architecture choice: D uses 16×16 patches and is structurally invariant only to 16×16 shuffling, while N uses 8×8 patches and is structurally invariant to both.
 
----
-
-### Task 3 — Comparative Table
+### Comparative Table
 
 
 | Model                        | Clean Accuracy | Clean Loss | Patch-8 Accuracy | Patch-8 Loss | Gap (clean vs patch-8) |
@@ -626,7 +610,7 @@ The D-model's accuracy on patch-16 (77.66%) and D-model's accuracy on patch-8 (5
 
 ---
 
-## Task 4 — Final Analysis
+## Final Analysis
 
 ### Master Comparison Table
 
@@ -745,7 +729,7 @@ The CNN portions were done by Lucas. He drafted the core architecture and adapte
 Each author wrote the portion of this README corresponding to their respective models. Comparative analysis between models was done by each as appropriate. Additional writing, including references, was written by Dhruv.
 
 Each attests the accuracy of this statement of contributions below.  
-[ ] Dhruv Gupta  
+[x] Dhruv Gupta  
 [x] Lucas Stewart
 
 ## References
