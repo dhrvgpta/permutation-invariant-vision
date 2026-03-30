@@ -305,10 +305,10 @@ Image → 4 patches (16×16×3 = 768 dims each)
 
 Accuracy gap (clean vs patch-16): **0.00%**
 
-**Training Loss**
+**Training Loss**  
 ![`D_shuffletruffle_FC Training Loss`](plots/D-shuffletruffle-FC_loss.png)
 
-**Accuracy**
+**Accuracy**  
 ![`D_shuffletruffle_FC Accuracy`](plots/D-shuffletruffle-FC_accuracy.png)
 
 #### Discussion
@@ -352,10 +352,10 @@ The architecture of the CNN is identical to the original Net_CNN with two caveat
 
 Accuracy gap (clean vs patch-16): **0.00%**
 
-**Training Loss**
+**Training Loss**  
 ![`D_shuffletruffle_CNN Training Loss`](plots/D-shuffletruffle-CNN_loss.png)
 
-**Accuracy**
+**Accuracy**  
 ![`D_shuffletruffle_CNN Accuracy`](plots/D-shuffletruffle-CNN_accuracy.png)
 
 #### Discussion
@@ -412,10 +412,10 @@ Image → 4 patches (16×16, kept as spatial tensors)
 
 Accuracy gap (clean vs patch-16): **0.00%**
 
-**Training Loss**
+**Training Loss**  
 ![`D_shuffletruffle_Attention Training Loss`](plots/D-shuffletruffle-Attention_loss.png)
 
-**Accuracy**
+**Accuracy**  
 ![`D_shuffletruffle_Attention Accuracy`](plots/D-shuffletruffle-Attention_accuracy.png)
 
 #### Discussion
@@ -491,10 +491,10 @@ Image → 16 patches (8×8×3 = 192 dims each)
 Accuracy gap (clean vs patch-8): **0.00%**
 Accuracy gap (clean vs patch-16): **0.00%**
 
-**Training Loss**
+**Training Loss**  
 ![`N_shuffletruffle_FC Training Loss`](plots/N-shuffletruffle-FC_loss.png)
 
-**Accuracy**
+**Accuracy**  
 ![`N_shuffletruffle_FC Accuracy`](plots/N-shuffletruffle-FC_accuracy.png)
 
 #### Discussion
@@ -535,9 +535,10 @@ The architecture is identical to `Net_D_shuffletruffle_CNN` as it uses the same 
 Accuracy gap (clean vs patch-8): **0.00%**
 Accuracy gap (clean vs patch-16): **0.00%**
 
+**Training Loss**  
 ![`N_shuffletruffle_CNN Training Loss`](plots/N-shuffletruffle-CNN_loss.png)
 
-**Accuracy**
+**Accuracy**  
 ![`N_shuffletruffle_CNN Accuracy`](plots/N-shuffletruffle-CNN_accuracy.png)
 
 #### Discussion
@@ -587,9 +588,10 @@ Image → 16 patches (8×8, kept as spatial tensors)
 Accuracy gap (clean vs patch-8): **0.00%**  
 Accuracy gap (clean vs patch-16): **0.00%**
 
+**Training Loss**  
 ![`N_shuffletruffle_Attention Training Loss`](plots/N-shuffletruffle-Attention_loss.png)
 
-**Accuracy**
+**Accuracy**  
 ![`N_shuffletruffle_Attention Accuracy`](plots/N-shuffletruffle-Attention_accuracy.png)
 
 #### Discussion
@@ -654,7 +656,7 @@ The embedding dimensions per model are:
 
 ### PCA Visualisations
 
-#### Net_FC
+#### **Net_FC**
 ![Net_FC plot](./pca_plots/pca-Plain-Old-CIFAR10-FC.png)
 #### D_shuffletruffle_FC
 ![D_shuffletruffle_FC plot](./pca_plots/pca-D-shuffletruffle-FC.png)
